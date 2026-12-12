@@ -1,325 +1,255 @@
-import { createContext, useContext, useState, useEffect, useMemo, useCallback } from 'react';
-import { readStoredValue, usePersistentState } from '../hooks/usePersistentState';
-import { initialNotifications } from '../data/notifications';
-import { schemes as defaultSchemes } from '../data/schemes';
-import { getSchemesFromMockApi } from '../services/schemeService';
+// WelforaContext: Unified Facade integrating Zustand store + ThemeContext + NotificationContext
+// Syllabus Topic: State Architecture, Memoization & Re-render Optimization
+import { createContext, useContext, useMemo, useEffect, useCallback } from 'react';
+import { ThemeProvider, useTheme } from './ThemeContext';
+import { NotificationProvider, useNotification } from './NotificationContext';
+import { useWelforaStore } from '../store/useWelforaStore';
 import { assessSchemeFit } from '../utils/schemeUtils';
 import { useDeadlineItems } from '../hooks/useDeadlineItems';
+import { schemes as defaultSchemes } from '../data/schemes';
 
 const WelforaContext = createContext(null);
 
-const serializeBoolean = value => String(value);
-const deserializeBoolean = value => value !== 'false';
-const serializeString = value => value;
-const deserializeProfileName = value => value || 'Guest User';
-
-const defaultEligibility = {
-  age: '20',
-  state: 'Punjab',
-  occupation: 'Student',
-  income: '300000',
-  education: 'Undergraduate',
-};
-
-const defaultPreferences = {
-  upcomingDeadlines: true,
-  inAppTips: true,
-  weeklyDigest: false,
-};
-
-const defaultAdditionalProfile = {
-  gender: 'Prefer not to say',
-  category: 'General',
-  disability: 'No',
-  maritalStatus: 'Single',
-  areaType: 'Urban',
-  minority: 'No',
-  phone: '',
-  district: '',
-  notes: '',
-};
-
-export function WelforaProvider({ children }) {
-  // Theme & Identity
-  const [dark, setDark] = usePersistentState('welfora-dark', true, {
-    serialize: serializeBoolean,
-    deserialize: deserializeBoolean,
-  });
-  const [profileName, setProfileName] = usePersistentState('welfora-profile-name', 'Guest User', {
-    serialize: serializeString,
-    deserialize: deserializeProfileName,
-  });
-
-  // User Session
-  const [authSession, setAuthSession] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('welfora-demo-session') || 'null');
-    } catch {
-      return null;
-    }
-  });
-
-  // Saved & Tracked Applications
-  const [saved, setSaved] = usePersistentState('welfora-saved', [2]);
-  const [applied, setApplied] = usePersistentState('welfora-applied', []);
-  const [applicationStatuses, setApplicationStatuses] = usePersistentState('welfora-application-statuses', {});
-  const [documentChecks, setDocumentChecks] = usePersistentState('welfora-document-checks', {});
-  const [applicationNotes, setApplicationNotes] = usePersistentState('welfora-application-notes', {});
-
-  // Eligibility Profile & Additional Details
-  const [eligibility, setEligibility] = usePersistentState('welfora-eligibility-profile', defaultEligibility);
-  const [additionalProfile, setAdditionalProfile] = usePersistentState('welfora-additional-profile', defaultAdditionalProfile);
-
-  // Notifications & Reminders
-  const [notifications, setNotifications] = usePersistentState('welfora-notifications', initialNotifications);
-  const [reminderPreferences, setReminderPreferences] = usePersistentState('welfora-reminder-preferences', defaultPreferences);
-
-  // Scheme Catalogue & Mock API
-  const [apiSchemes, setApiSchemes] = useState([]);
-  const [apiLoading, setApiLoading] = useState(true);
-  const [apiError, setApiError] = useState('');
-  const [demoScenario, setDemoScenario] = useState('default');
-
-  // UI State: Modal & Toast
-  const [selectedScheme, setSelectedScheme] = useState(null);
-  const [toast, setToast] = useState('');
-
-  // Toast notification helper
-  const notify = useCallback((message) => {
-    setToast(message);
-    window.setTimeout(() => setToast(''), 2600);
-  }, []);
-
-  // Fetch schemes from mock service
-  const loadSchemes = useCallback(async () => {
-    setApiLoading(true);
-    setApiError('');
-    try {
-      const data = await getSchemesFromMockApi();
-      setApiSchemes(data);
-    } catch {
-      setApiError('Schemes could not be loaded. Please try again.');
-    } finally {
-      setApiLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadSchemes();
-  }, [loadSchemes]);
-
-  // Derived catalogue with potential-fit assessment
-  const displaySchemes = useMemo(() => {
-    return apiSchemes.length > 0 ? apiSchemes : defaultSchemes;
-  }, [apiSchemes]);
-
-  const assessedSchemes = useMemo(() => {
-    return displaySchemes.map(s => ({
-      ...s,
-      fit: assessSchemeFit(s, eligibility),
-    }));
-  }, [displaySchemes, eligibility]);
-
-  // Derived deadline items
-  const deadlineItems = useDeadlineItems(displaySchemes);
-
-  // Visible notifications based on user preferences
-  const visibleNotifications = useMemo(() => {
-    return notifications
-      .filter(n => n.kind !== 'deadline' || reminderPreferences.upcomingDeadlines)
-      .filter(n => n.kind !== 'general' || reminderPreferences.inAppTips);
-  }, [notifications, reminderPreferences]);
-
-  // Actions: Saved Schemes
-  const toggleSave = useCallback((id) => {
-    setSaved(prev => {
-      const exists = prev.includes(id);
-      const next = exists ? prev.filter(x => x !== id) : [...prev, id];
-      notify(exists ? 'Removed from saved schemes' : 'Scheme saved successfully');
-      return next;
-    });
-  }, [setSaved, notify]);
-
-  // Actions: Applications
-  const applyScheme = useCallback((id) => {
-    setApplied(prev => (prev.includes(id) ? prev : [...prev, id]));
-    setApplicationStatuses(prev => ({ ...prev, [id]: prev[id] || 'Not started' }));
-    setSelectedScheme(null);
-    notify('Added to your application tracker');
-  }, [setApplied, setApplicationStatuses, notify]);
-
-  const removeApplication = useCallback((id) => {
-    setApplied(prev => prev.filter(item => item !== id));
-    setApplicationStatuses(prev => {
-      const copy = { ...prev };
-      delete copy[id];
-      return copy;
-    });
-    setDocumentChecks(prev => {
-      const copy = { ...prev };
-      delete copy[id];
-      return copy;
-    });
-    setApplicationNotes(prev => {
-      const copy = { ...prev };
-      delete copy[id];
-      return copy;
-    });
-    notify('Application removed from tracker');
-  }, [setApplied, setApplicationStatuses, setDocumentChecks, setApplicationNotes, notify]);
-
-  const updateApplicationStatus = useCallback((id, status) => {
-    setApplicationStatuses(prev => ({ ...prev, [id]: status }));
-  }, [setApplicationStatuses]);
-
-  const toggleDocumentCheck = useCallback((id, doc) => {
-    setDocumentChecks(prev => {
-      const current = prev[id] || [];
-      const updated = current.includes(doc)
-        ? current.filter(x => x !== doc)
-        : [...current, doc];
-      return { ...prev, [id]: updated };
-    });
-  }, [setDocumentChecks]);
-
-  const saveApplicationNote = useCallback((id, note) => {
-    setApplicationNotes(prev => ({ ...prev, [id]: note }));
-    notify('Application note saved on this device');
-  }, [setApplicationNotes, notify]);
-
-  // Actions: Notifications
-  const dismissNotification = useCallback((id) => {
-    setNotifications(prev => prev.filter(item => item.id !== id));
-  }, [setNotifications]);
-
-  const dismissAllNotifications = useCallback(() => {
-    setNotifications([]);
-  }, [setNotifications]);
-
-  const restoreNotifications = useCallback(() => {
-    setNotifications(initialNotifications);
-    notify('Demo notifications restored');
-  }, [setNotifications, notify]);
-
-  // Actions: Scenarios (Student / Clean / Reset Demo Data)
-  const loadScenario = useCallback((scenarioType) => {
-    setDemoScenario(scenarioType);
-    if (scenarioType === 'student') {
-      setProfileName('Aarav Sharma');
-      setEligibility({
-        age: '20',
-        state: 'Punjab',
-        occupation: 'Student',
-        income: '300000',
-        education: 'Undergraduate',
-      });
-      setSaved([1, 2, 5]);
-      setApplied([1]);
-      setApplicationStatuses({ 1: 'Preparing documents' });
-      setDocumentChecks({ 1: ['Identity proof (if required)', 'Bank details (if required)'] });
-      setApplicationNotes({ 1: 'Gathering marks sheets and college admission receipt' });
-      notify('Student demo scenario loaded');
-    } else if (scenarioType === 'clean') {
-      setSaved([]);
-      setApplied([]);
-      setApplicationStatuses({});
-      setDocumentChecks({});
-      setApplicationNotes({});
-      notify('Clean demo scenario loaded (all saved & tracked items cleared)');
-    } else {
-      // default / reset
-      setProfileName('Guest User');
-      setEligibility(defaultEligibility);
-      setSaved([2]);
-      setApplied([]);
-      setApplicationStatuses({});
-      setDocumentChecks({});
-      setApplicationNotes({});
-      setNotifications(initialNotifications);
-      setReminderPreferences(defaultPreferences);
-      notify('Demo data reset to default');
-    }
-  }, [setProfileName, setEligibility, setSaved, setApplied, setApplicationStatuses, setDocumentChecks, setApplicationNotes, setNotifications, setReminderPreferences, notify]);
-
-  // Simulate API Error
-  const simulateApiError = useCallback(() => {
-    setApiLoading(false);
-    setApiSchemes([]);
-    setApiError('Simulated government API connection error. Click Retry to reconnect.');
-    notify('Simulated API error triggered');
-  }, [notify]);
-
-  const contextValue = {
-    // Theme & Profile
-    dark,
-    setDark,
-    profileName,
-    setProfileName,
-    authSession,
-    setAuthSession,
-
-    // Data
-    schemes: displaySchemes,
-    assessedSchemes,
-    deadlineItems,
-    saved,
-    setSaved,
-    applied,
-    setApplied,
-    applicationStatuses,
-    documentChecks,
-    applicationNotes,
-    eligibility,
-    setEligibility,
-    additionalProfile,
-    setAdditionalProfile,
+function WelforaFacadeInner({ children }) {
+  // 1. Context API: Theme & Notifications
+  const { dark, setDark, toggleTheme } = useTheme();
+  const {
+    toast,
+    toastType,
+    notify,
     notifications,
     setNotifications,
     visibleNotifications,
     reminderPreferences,
     setReminderPreferences,
-
-    // API status
-    apiLoading,
-    setApiLoading,
-    apiError,
-    setApiError,
-    loadSchemes,
-    simulateApiError,
-
-    // Scenario
-    demoScenario,
-    loadScenario,
-
-    // Modal & Toast
-    selectedScheme,
-    setSelectedScheme,
-    toast,
-    notify,
-
-    // Action Methods
-    toggleSave,
-    applyScheme,
-    removeApplication,
-    updateApplicationStatus,
-    toggleDocumentCheck,
-    saveApplicationNote,
     dismissNotification,
     dismissAllNotifications,
     restoreNotifications,
-  };
+  } = useNotification();
+
+  // 2. Zustand Store: Fine-grained slice selectors prevent unnecessary provider re-renders
+  const apiSchemes = useWelforaStore(s => s.apiSchemes);
+  const apiLoading = useWelforaStore(s => s.apiLoading);
+  const apiError = useWelforaStore(s => s.apiError);
+  const loadSchemes = useWelforaStore(s => s.loadSchemes);
+  const simulateApiError = useWelforaStore(s => s.simulateApiError);
+
+  const profileName = useWelforaStore(s => s.profileName);
+  const setProfileName = useWelforaStore(s => s.setProfileName);
+  const authSession = useWelforaStore(s => s.authSession);
+  const setAuthSession = useWelforaStore(s => s.setAuthSession);
+  const eligibility = useWelforaStore(s => s.eligibility);
+  const setEligibility = useWelforaStore(s => s.setEligibility);
+  const additionalProfile = useWelforaStore(s => s.additionalProfile);
+  const setAdditionalProfile = useWelforaStore(s => s.setAdditionalProfile);
+
+  const saved = useWelforaStore(s => s.saved);
+  const applied = useWelforaStore(s => s.applied);
+  const applicationStatuses = useWelforaStore(s => s.applicationStatuses);
+  const documentChecks = useWelforaStore(s => s.documentChecks);
+  const applicationNotes = useWelforaStore(s => s.applicationNotes);
+  const toggleSave = useWelforaStore(s => s.toggleSave);
+  const applyScheme = useWelforaStore(s => s.applyScheme);
+  const removeApplication = useWelforaStore(s => s.removeApplication);
+  const updateApplicationStatus = useWelforaStore(s => s.updateApplicationStatus);
+  const toggleDocumentCheck = useWelforaStore(s => s.toggleDocumentCheck);
+  const saveApplicationNote = useWelforaStore(s => s.saveApplicationNote);
+
+  const exploreQuery = useWelforaStore(s => s.exploreQuery);
+  const setExploreQuery = useWelforaStore(s => s.setExploreQuery);
+  const exploreCategory = useWelforaStore(s => s.exploreCategory);
+  const setExploreCategory = useWelforaStore(s => s.setExploreCategory);
+  const exploreState = useWelforaStore(s => s.exploreState);
+  const setExploreState = useWelforaStore(s => s.setExploreState);
+  const selectedScheme = useWelforaStore(s => s.selectedScheme);
+  const setSelectedScheme = useWelforaStore(s => s.setSelectedScheme);
+  const loadScenario = useWelforaStore(s => s.loadScenario);
+
+  // Initialize catalog fetch on mount
+  useEffect(() => {
+    loadSchemes();
+  }, [loadSchemes]);
+
+  // Derived catalog schemes
+  const schemes = useMemo(() => {
+    return apiSchemes && apiSchemes.length > 0 ? apiSchemes : defaultSchemes;
+  }, [apiSchemes]);
+
+  // Derived scheme eligibility scoring based on current user eligibility profile
+  const assessedSchemes = useMemo(() => {
+    return schemes.map(s => ({
+      ...s,
+      fit: assessSchemeFit(s, eligibility),
+    }));
+  }, [schemes, eligibility]);
+
+  // Derived deadline tracking items
+  const deadlineItems = useDeadlineItems(schemes);
+
+  // Wrapped actions combining Zustand mutation with notification feedback
+  const handleToggleSave = useCallback((id) => {
+    const isNowSaved = toggleSave(id);
+    notify(
+      isNowSaved ? 'Scheme saved successfully' : 'Scheme removed from saved schemes',
+      isNowSaved ? 'success' : 'info'
+    );
+  }, [toggleSave, notify]);
+
+  const handleApplyScheme = useCallback((id) => {
+    applyScheme(id);
+    notify('Added to your application tracker');
+  }, [applyScheme, notify]);
+
+  const handleRemoveApplication = useCallback((id) => {
+    removeApplication(id);
+    notify('Application removed from tracker');
+  }, [removeApplication, notify]);
+
+  const handleSaveApplicationNote = useCallback((id, note) => {
+    saveApplicationNote(id, note);
+    notify('Application note saved on this device');
+  }, [saveApplicationNote, notify]);
+
+  const handleLoadScenario = useCallback((scenarioType) => {
+    loadScenario(scenarioType);
+    if (scenarioType === 'student') notify('Student demo scenario loaded');
+    else if (scenarioType === 'clean') notify('Clean demo scenario loaded');
+    else notify('Demo data reset to default');
+  }, [loadScenario, notify]);
+
+  const handleSimulateApiError = useCallback(() => {
+    simulateApiError();
+    notify('Simulated API error triggered', 'error');
+  }, [simulateApiError, notify]);
+
+  // Memoized context value prevents consumer re-renders unless referenced slices actually change
+  const value = useMemo(() => ({
+    dark,
+    setDark,
+    toggleTheme,
+    profileName,
+    setProfileName,
+    authSession,
+    setAuthSession,
+    eligibility,
+    setEligibility,
+    additionalProfile,
+    setAdditionalProfile,
+    schemes,
+    assessedSchemes,
+    deadlineItems,
+    apiLoading,
+    apiError,
+    loadSchemes,
+    simulateApiError: handleSimulateApiError,
+    saved,
+    applied,
+    applicationStatuses,
+    documentChecks,
+    applicationNotes,
+    toggleSave: handleToggleSave,
+    applyScheme: handleApplyScheme,
+    removeApplication: handleRemoveApplication,
+    updateApplicationStatus,
+    toggleDocumentCheck,
+    saveApplicationNote: handleSaveApplicationNote,
+    exploreQuery,
+    setExploreQuery,
+    exploreCategory,
+    setExploreCategory,
+    exploreState,
+    setExploreState,
+    selectedScheme,
+    setSelectedScheme,
+    toast,
+    toastType,
+    notify,
+    notifications,
+    setNotifications,
+    visibleNotifications,
+    reminderPreferences,
+    setReminderPreferences,
+    dismissNotification,
+    dismissAllNotifications,
+    restoreNotifications,
+    loadScenario: handleLoadScenario,
+  }), [
+    dark,
+    setDark,
+    toggleTheme,
+    profileName,
+    setProfileName,
+    authSession,
+    setAuthSession,
+    eligibility,
+    setEligibility,
+    additionalProfile,
+    setAdditionalProfile,
+    schemes,
+    assessedSchemes,
+    deadlineItems,
+    apiLoading,
+    apiError,
+    loadSchemes,
+    handleSimulateApiError,
+    saved,
+    applied,
+    applicationStatuses,
+    documentChecks,
+    applicationNotes,
+    handleToggleSave,
+    handleApplyScheme,
+    handleRemoveApplication,
+    updateApplicationStatus,
+    toggleDocumentCheck,
+    handleSaveApplicationNote,
+    exploreQuery,
+    setExploreQuery,
+    exploreCategory,
+    setExploreCategory,
+    exploreState,
+    setExploreState,
+    selectedScheme,
+    setSelectedScheme,
+    toast,
+    toastType,
+    notify,
+    notifications,
+    setNotifications,
+    visibleNotifications,
+    reminderPreferences,
+    setReminderPreferences,
+    dismissNotification,
+    dismissAllNotifications,
+    restoreNotifications,
+    handleLoadScenario,
+  ]);
 
   return (
-    <WelforaContext.Provider value={contextValue}>
+    <WelforaContext.Provider value={value}>
       {children}
     </WelforaContext.Provider>
   );
 }
 
+// Top-level Provider nesting ThemeProvider and NotificationProvider
+export function WelforaProvider({ children }) {
+  return (
+    <ThemeProvider>
+      <NotificationProvider>
+        <WelforaFacadeInner>
+          {children}
+        </WelforaFacadeInner>
+      </NotificationProvider>
+    </ThemeProvider>
+  );
+}
+
+// Consumer hook
 export function useWelfora() {
   const context = useContext(WelforaContext);
   if (!context) {
-    throw new Error('useWelfora must be used inside WelforaProvider');
+    throw new Error('useWelfora must be used within WelforaProvider');
   }
   return context;
 }

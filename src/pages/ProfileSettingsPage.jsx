@@ -1,14 +1,17 @@
+import { useNavigate } from 'react-router-dom';
 import PageTitle from '../components/PageTitle';
+import { SunIcon, MoonIcon } from '../components/Icons';
 import { useWelfora } from '../context/WelforaContext';
 
-export default function ProfileSettingsPage({ title = 'Profile', go }) {
+export default function ProfileSettingsPage({ title = 'Profile' }) {
+  // useNavigate: programmatically navigate to sub-pages
+  const navigate = useNavigate();
   const {
     profileName,
     setProfileName,
     dark,
     setDark,
     saved,
-    applied,
     loadScenario,
     simulateApiError,
   } = useWelfora();
@@ -40,8 +43,13 @@ export default function ProfileSettingsPage({ title = 'Profile', go }) {
             <b>Appearance</b>
             <p>Switch between the neon dark theme and light theme.</p>
           </div>
-          <button className="outline-btn" onClick={() => setDark(!dark)}>
-            {dark ? '☼ Switch to light' : '☾ Switch to dark'}
+          <button
+            className="outline-btn"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+            onClick={() => setDark(!dark)}
+          >
+            {dark ? <SunIcon size={14} /> : <MoonIcon size={14} />}
+            <span>{dark ? 'Switch to light' : 'Switch to dark'}</span>
           </button>
         </div>
 
@@ -50,18 +58,8 @@ export default function ProfileSettingsPage({ title = 'Profile', go }) {
             <b>Saved schemes</b>
             <p>{saved.length} scheme(s) saved on this device.</p>
           </div>
-          <button className="outline-btn" onClick={() => go('Saved Schemes')}>
+          <button className="outline-btn" onClick={() => navigate('/saved')}>
             View saved
-          </button>
-        </div>
-
-        <div className="setting-row">
-          <div>
-            <b>Application tracker</b>
-            <p>{applied.length} scheme(s) tracked on this device.</p>
-          </div>
-          <button className="outline-btn" onClick={() => go('My Applications')}>
-            View tracker
           </button>
         </div>
 
@@ -70,7 +68,7 @@ export default function ProfileSettingsPage({ title = 'Profile', go }) {
             <b>Deadline reminders</b>
             <p>Control in-app deadline and tip notifications.</p>
           </div>
-          <button className="outline-btn" onClick={() => go('Notifications')}>
+          <button className="outline-btn" onClick={() => navigate('/notifications')}>
             Manage reminders
           </button>
         </div>

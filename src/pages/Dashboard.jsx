@@ -1,21 +1,111 @@
+import { useCallback, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Metric from '../components/Metric';
 import QuickStat from '../components/QuickStat';
+import Empty from '../components/Empty';
+import SchemeIcon from '../components/SchemeIcon';
+import {
+  SearchIcon,
+  LandmarkIcon,
+  ShieldCheckIcon,
+  MapPinIcon,
+  LayersIcon,
+  CheckCircleIcon,
+  BookmarkIcon,
+  ClockIcon,
+  BotIcon,
+  UserCheckIcon,
+  DocumentChecklistIcon,
+} from '../components/Icons';
 import { categories } from '../data/categories';
+import { ALL_INDIAN_STATES } from '../services/schemeService';
 import { formatDaysRemaining } from '../utils/schemeUtils';
+// Context API: Consuming shared state via custom useWelfora hook
 import { useWelfora } from '../context/WelforaContext';
 
-export default function Dashboard({ go, query, setQuery, setCategory }) {
+const HOW_IT_WORKS = [
+  {
+    step: '1',
+    Icon: UserCheckIcon,
+    title: 'Create Your Profile',
+    desc: 'Enter basic information such as your state, age group, occupation and other details.',
+    color: 'violet',
+  },
+  {
+    step: '2',
+    Icon: SearchIcon,
+    title: 'Explore Schemes',
+    desc: 'Browse government schemes using categories, search and state filters.',
+    color: 'blue',
+  },
+  {
+    step: '3',
+    Icon: ShieldCheckIcon,
+    title: 'Check Eligibility',
+    desc: 'View the basic eligibility requirements and check whether a scheme may be suitable for you.',
+    color: 'mint',
+  },
+  {
+    step: '4',
+    Icon: DocumentChecklistIcon,
+    title: 'View Scheme Details',
+    desc: 'Read important information such as benefits, eligibility, required documents and application details.',
+    color: 'orange',
+  },
+];
+
+export default function Dashboard() {
+  // useNavigate: React Router hook for programmatic navigation
+  const navigate = useNavigate();
   const {
     schemes,
+    assessedSchemes,
     saved,
-    applied,
     profileName,
     deadlineItems,
     reminderPreferences,
     setSelectedScheme,
+    setExploreCategory,
+    apiLoading,
+    apiError,
+    loadSchemes,
   } = useWelfora();
 
-  const recommended = [schemes[0], schemes[2], schemes[3], schemes[4]].filter(Boolean);
+  const totalSchemesCount = schemes?.length || 0;
+
+  // useMemo: Memoizes filtered eligible schemes based on assessment fit score
+  const eligibleSchemes = useMemo(() => {
+    return (assessedSchemes || []).filter(s => (s.fit?.score || 0) >= 55);
+  }, [assessedSchemes]);
+
+  const eligibleCount = eligibleSchemes.length;
+
+  // Derived metric for states & UTs (excluding 'All States' placeholder)
+  const statesCoveredCount = useMemo(() => {
+    return ALL_INDIAN_STATES.filter(s => s !== 'All States').length;
+  }, []);
+
+  const recommended = useMemo(() => {
+    if (eligibleSchemes.length > 0) {
+      return eligibleSchemes.slice(0, 4);
+    }
+    return [schemes[0], schemes[2], schemes[3], schemes[4]].filter(Boolean);
+  }, [eligibleSchemes, schemes]);
+
+  const visibleDeadlines = useMemo(() => {
+    return reminderPreferences.upcomingDeadlines ? deadlineItems.slice(0, 3) : [];
+  }, [reminderPreferences.upcomingDeadlines, deadlineItems]);
+
+  const goToExplore = useCallback(() => navigate('/explore'), [navigate]);
+  const goToRecommended = useCallback(() => navigate('/recommended'), [navigate]);
+  const goToSaved = useCallback(() => navigate('/saved'), [navigate]);
+  const goToDeadlines = useCallback(() => navigate('/deadlines'), [navigate]);
+  const goToAssistant = useCallback(() => navigate('/chatbot'), [navigate]);
+
+  const handleCategorySelect = useCallback((categoryName) => {
+    setExploreCategory(categoryName);
+    navigate('/explore');
+  }, [setExploreCategory, navigate]);
 
   return (
     <section className="dashboard-content">
@@ -23,51 +113,107 @@ export default function Dashboard({ go, query, setQuery, setCategory }) {
       <div className="hero">
         <div className="hero-copy">
           <div className="hero-badge">
-            <span>◉</span> EMPOWERING CITIZENS, BUILDING A BETTER TOMORROW
+            <span style={{ display: 'inline-flex', alignItems: 'center' }}>🇮🇳</span> EMPOWERING CITIZENS · {totalSchemesCount > 0 ? `${totalSchemesCount} ` : ''}VERIFIED SCHEMES
           </div>
           <h1>
-            Find. Understand.<br />Apply. <span>Succeed.</span>
+            Find. Understand.<br /> Apply. <span>Succeed.</span>
           </h1>
           <p>
-            Discover government schemes you are eligible for, understand them in simple language, and get guidance at every step.
+            Discover government schemes tailored for you and your family, understand eligibility in clear plain language, and navigate applications with confidence.
           </p>
           <div className="hero-actions">
-            <button className="primary-btn" onClick={() => go('Eligibility Guide')}>
-              Find schemes you qualify for <span>→</span>
+            <button className="primary-btn" onClick={() => navigate('/explore')}>
+              Explore Schemes <span>→</span>
             </button>
-            <button className="hero-secondary" onClick={() => go('Explore Schemes')}>
-              Explore schemes
+            <button className="hero-secondary" onClick={() => navigate('/recommended')}>
+              Recommended for you
             </button>
           </div>
         </div>
 
         <div className="hero-art">
           <div className="art-glow" />
-          <div className="building-grid">
-            <div className="building-dome" />
-            <div className="building-roof" />
-            <div className="building-top" />
-            <div className="building-columns">
-              {Array.from({ length: 7 }, (_, i) => <i key={i} />)}
+          <div className="hero-showcase-card">
+            <div className="showcase-header">
+              <span className="showcase-dot-pulse" />
+              <span className="showcase-status">Live Welfare Navigator</span>
+              <span className="showcase-pill">🇮🇳 India</span>
             </div>
-            <div className="building-base" />
+
+            <div className="showcase-body">
+              <div className="showcase-avatar-row">
+                <div className="showcase-avatar">{profileName.charAt(0).toUpperCase()}</div>
+                <div>
+                  <div className="showcase-user-title">{profileName}</div>
+                  <div className="showcase-user-sub">Active Citizen Profile</div>
+                </div>
+              </div>
+
+              <div className="showcase-stats-grid">
+                <div className="showcase-stat-box">
+                  <span className="stat-label">Eligible Match</span>
+                  <strong className="stat-num">{eligibleCount} Schemes</strong>
+                </div>
+                <div className="showcase-stat-box">
+                  <span className="stat-label">Total Available</span>
+                  <strong className="stat-num">{totalSchemesCount} Schemes</strong>
+                </div>
+              </div>
+
+              <div className="showcase-tags-list">
+                <span>✓ Direct Benefit Transfer</span>
+                <span>✓ 100% Free Guidance</span>
+              </div>
+            </div>
           </div>
-          <div className="art-orbit orbit-a" />
-          <div className="art-orbit orbit-b" />
-          <div className="float-tag tag-edu"><span>🎓</span> Scholarships</div>
-          <div className="float-tag tag-health"><span>✚</span> Healthcare</div>
-          <div className="float-tag tag-home"><span>⌂</span> Housing</div>
-          <div className="float-tag tag-money"><span>₹</span> Subsidies</div>
-          <div className="float-tag tag-aid"><span>♧</span> Financial aid</div>
+
+          <div className="float-tag tag-edu"><span>🎓</span> Higher Education</div>
+          <div className="float-tag tag-health"><span>🩺</span> Ayushman PM-JAY</div>
+          <div className="float-tag tag-home"><span>🏠</span> PM Awas Housing</div>
+          <div className="float-tag tag-money"><span>₹</span> PM-Kisan DBT</div>
         </div>
       </div>
 
-      {/* Metrics Row */}
+      {/* API status */}
+      {apiLoading && (
+        <div className="api-status-banner">
+          <span className="loading-dots"><span /><span /><span /></span>
+          Loading government schemes…
+        </div>
+      )}
+      {apiError && (
+        <div className="api-status-banner api-error" role="alert">
+          {apiError}{' '}
+          <button className="outline-btn small" onClick={loadSchemes}>Retry</button>
+        </div>
+      )}
+
+      {/* Metrics Row - Props: Reusable memoized Metric components parameterized via props */}
       <div className="metric-row">
-        <Metric icon="♧" color="violet" value="1.2K+" label="Schemes Available" />
-        <Metric icon="◈" color="blue" value="28" label="States Covered" />
-        <Metric icon="♙" color="pink" value="3.5M+" label="Citizens Helped" />
-        <Metric icon="✓" color="mint" value="98%" label="User Satisfaction" />
+        <Metric
+          icon={<LandmarkIcon size={20} />}
+          color="violet"
+          value={apiLoading ? '...' : `${totalSchemesCount}`}
+          label="Available Schemes"
+        />
+        <Metric
+          icon={<ShieldCheckIcon size={20} />}
+          color="mint"
+          value={apiLoading ? '...' : `${eligibleCount}`}
+          label="Eligible Schemes"
+        />
+        <Metric
+          icon={<MapPinIcon size={20} />}
+          color="blue"
+          value={`${statesCoveredCount}`}
+          label="States & UTs Covered"
+        />
+        <Metric
+          icon={<LayersIcon size={20} />}
+          color="pink"
+          value={`${categories.length}`}
+          label="Scheme Categories"
+        />
       </div>
 
       {/* Welcome & Quick Stats */}
@@ -75,50 +221,52 @@ export default function Dashboard({ go, query, setQuery, setCategory }) {
         <div className="welcome-title">
           <div>
             <h2>
-              👋 Welcome back, <span>{profileName}!</span>
+              Welcome, <span>{profileName}</span>
             </h2>
-            <p>Here's what's happening today.</p>
+            <p>Citizen welfare summary and quick actions for your profile.</p>
           </div>
           <label className="searchbox welcome-search">
-            <span>⌕</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+              <SearchIcon size={16} />
+            </span>
             <input
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && go('Explore Schemes')}
-              placeholder="Search schemes, benefits..."
+              readOnly
+              onClick={goToExplore}
+              placeholder="Search schemes, benefits…"
+              style={{ cursor: 'pointer' }}
             />
-            <button onClick={() => go('Explore Schemes')}>↗</button>
+            <button type="button" onClick={goToExplore} aria-label="Search and explore schemes">↗</button>
           </label>
         </div>
 
         <div className="quick-stats">
           <QuickStat
-            icon="🎓"
-            title="Eligible Schemes"
-            number="12"
-            color="violet"
-            onClick={() => go('Recommended')}
+            icon={<LandmarkIcon size={19} />}
+            title="Available Schemes"
+            number={apiLoading ? '...' : totalSchemesCount}
+            color="blue"
+            onClick={goToExplore}
           />
           <QuickStat
-            icon="▣"
+            icon={<CheckCircleIcon size={19} />}
+            title="Eligible Schemes"
+            number={apiLoading ? '...' : eligibleCount}
+            color="violet"
+            onClick={goToRecommended}
+          />
+          <QuickStat
+            icon={<BookmarkIcon size={19} />}
             title="Saved Schemes"
             number={saved.length}
-            color="blue"
-            onClick={() => go('Saved Schemes')}
-          />
-          <QuickStat
-            icon="▤"
-            title="Applications in Progress"
-            number={applied.length}
             color="mint"
-            onClick={() => go('My Applications')}
+            onClick={goToSaved}
           />
           <QuickStat
-            icon="▣"
+            icon={<ClockIcon size={19} />}
             title="Upcoming Deadlines"
             number={reminderPreferences.upcomingDeadlines ? deadlineItems.length : 0}
             color="orange"
-            onClick={() => go('Deadlines')}
+            onClick={goToDeadlines}
           />
         </div>
       </div>
@@ -128,32 +276,60 @@ export default function Dashboard({ go, query, setQuery, setCategory }) {
         <div className="panel recommendation-panel">
           <div className="panel-heading">
             <h2>Top Recommended for You</h2>
-            <button onClick={() => go('Recommended')}>View all ↗</button>
+            <button type="button" onClick={goToRecommended}>View all ↗</button>
           </div>
-          {recommended.map(s => (
-            <button className="recommend-row" key={s.id} onClick={() => setSelectedScheme(s)}>
-              <span className={`scheme-symbol ${s.color}`}>{s.icon}</span>
-              <span className="recommend-name">
-                <b>{s.name}</b>
-                <i>
-                  <span style={{ width: `${s.match}%` }} />
-                </i>
-              </span>
-              <span className="match">{s.match}% match</span>
-              <span className="row-arrow">›</span>
-            </button>
-          ))}
+          {recommended.length > 0 ? (
+            recommended.map(s => {
+              const matchScore = s.fit?.score || s.match || 75;
+              return (
+                <button
+                  type="button"
+                  className="recommend-row"
+                  key={s.id}
+                  onClick={() => setSelectedScheme(s)}
+                  aria-label={`View details for ${s.name}`}
+                >
+                  <span className={`scheme-symbol ${s.color}`} aria-hidden="true">
+                    <SchemeIcon category={s.category} size={18} />
+                  </span>
+                  <span className="recommend-name">
+                    <b>{s.name}</b>
+                    <i>
+                      <span style={{ width: `${matchScore}%` }} />
+                    </i>
+                  </span>
+                  <span className="match">{matchScore}% match</span>
+                  <span className="row-arrow" aria-hidden="true">›</span>
+                </button>
+              );
+            })
+          ) : (
+            <Empty
+              title="No recommendations yet"
+              text="Complete your profile to receive tailored scheme suggestions."
+              action="Explore Schemes"
+              onAction={goToExplore}
+            />
+          )}
         </div>
 
         <div className="right-stack">
           <div className="panel deadlines-panel">
             <div className="panel-heading">
               <h2>Upcoming Deadlines</h2>
-              <button onClick={() => go('Deadlines')}>View all ↗</button>
+              <button type="button" onClick={goToDeadlines}>View all ↗</button>
             </div>
-            {(reminderPreferences.upcomingDeadlines ? deadlineItems.slice(0, 3) : []).map((s, i) => (
-              <button className="deadline-mini" key={s.id} onClick={() => setSelectedScheme(s)}>
-                <span className={`tiny-date ${['orange', 'pink', 'blue'][i] || 'blue'}`}>◷</span>
+            {visibleDeadlines.map((s, i) => (
+              <button
+                type="button"
+                className="deadline-mini"
+                key={s.id}
+                onClick={() => setSelectedScheme(s)}
+                aria-label={`View deadline for ${s.name}: ${s.deadline}`}
+              >
+                <span className={`tiny-date ${['orange', 'pink', 'blue'][i] || 'blue'}`} aria-hidden="true">
+                  <ClockIcon size={14} />
+                </span>
                 <b>{s.name}</b>
                 <span>{s.deadline}</span>
                 <i>{formatDaysRemaining(s.parsedDeadline)}</i>
@@ -166,14 +342,18 @@ export default function Dashboard({ go, query, setQuery, setCategory }) {
             )}
           </div>
 
-          <button className="assistant-banner" onClick={() => go('AI Assistant')}>
-            <span className="assistant-mini">✦</span>
-            <span>
-              <b>Welfora Assistant</b>
-              <small>Ask about schemes, eligibility, documents...</small>
+          {/* Welfora Assistant CTA */}
+          <button type="button" className="assistant-banner" onClick={goToAssistant}>
+            <span className="assistant-mini" aria-hidden="true">
+              <BotIcon size={20} />
             </span>
-            <span className="assistant-go">↗</span>
+            <span>
+              <b>Ask Welfora Assistant</b>
+              <small>Ask about schemes, eligibility, required documents…</small>
+            </span>
+            <span className="assistant-go" aria-hidden="true">↗</span>
           </button>
+
         </div>
       </div>
 
@@ -184,23 +364,50 @@ export default function Dashboard({ go, query, setQuery, setCategory }) {
             <h2>Explore by category</h2>
             <p>Find support for what matters to you.</p>
           </div>
-          <button onClick={() => go('Explore Schemes')}>All categories ↗</button>
+          <button type="button" onClick={goToExplore}>All categories ↗</button>
         </div>
         <div className="category-tiles">
           {categories.map(c => (
             <button
+              type="button"
               className="category-tile"
               key={c[0]}
-              onClick={() => {
-                setCategory(c[0]);
-                go('Explore Schemes');
-              }}
+              onClick={() => handleCategorySelect(c[0])}
             >
-              <span className={`category-icon ${c[3]}`}>{c[1]}</span>
+              <span className={`category-icon ${c[3]}`} aria-hidden="true">
+                <SchemeIcon category={c[0]} size={19} />
+              </span>
               <b>{c[0]}</b>
               <small>{c[2]}</small>
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* How Welfora Works */}
+      <div className="how-it-works" id="how-it-works">
+        <div className="panel-heading">
+          <div>
+            <h2>How Welfora Works</h2>
+            <p>Four simple steps to discover and understand government benefits.</p>
+          </div>
+        </div>
+        <div className="hiw-grid">
+          {HOW_IT_WORKS.map(({ step, Icon, title, desc, color }) => (
+            <div className="hiw-card" key={step}>
+              <div className={`hiw-step-num ${color}`}>{step}</div>
+              <div className={`hiw-icon ${color}`} aria-hidden="true">
+                <Icon size={22} />
+              </div>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+            </div>
+          ))}
+        </div>
+        <div className="hiw-connector" aria-hidden="true">
+          <span />
+          <span />
+          <span />
         </div>
       </div>
     </section>

@@ -1,27 +1,24 @@
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import PageTitle from '../components/PageTitle';
 import { useWelfora } from '../context/WelforaContext';
-
-const STATE_OPTIONS = [
-  'Punjab',
-  'Haryana',
-  'Delhi',
-  'Uttar Pradesh',
-  'Rajasthan',
-  'Maharashtra',
-  'Other',
-];
+import { ALL_INDIAN_STATES } from '../services/schemeService';
 
 const OCCUPATION_OPTIONS = [
   'Student',
-  'Employed',
+  'Employed (Government)',
+  'Employed (Private)',
   'Farmer',
-  'Self-employed',
+  'Self-employed / Business',
   'Unemployed',
+  'Homemaker',
+  'Retired',
   'Other',
 ];
 
 export default function EligibilityPage() {
+  // useNavigate: route to detailed profile questionnaire
+  const navigate = useNavigate();
   const {
     eligibility,
     setEligibility,
@@ -43,7 +40,7 @@ export default function EligibilityPage() {
     const income = Number(eligibility.income);
 
     if (!eligibility.age || age < 0 || age > 120 || eligibility.income === '' || income < 0) {
-      notify('Enter a valid age and non-negative annual income');
+      notify('Enter a valid age and non-negative annual income', 'error');
       setHasEvaluated(false);
       return;
     }
@@ -57,13 +54,13 @@ export default function EligibilityPage() {
       <PageTitle
         eyebrow="A STARTING POINT"
         title="Check your eligibility"
-        subtitle="This demo offers general guidance only, not an official eligibility decision."
+        subtitle="This is a demo guidance tool — not an official eligibility decision."
       />
 
       <div className="eligibility-layout">
         <div className="panel form-panel">
           <h2>Tell us a little about yourself</h2>
-          <p>Use these details to explore general guidance.</p>
+          <p>Update your profile details to explore general guidance.</p>
 
           <div className="form-grid">
             <label>
@@ -83,7 +80,7 @@ export default function EligibilityPage() {
                 value={eligibility.state}
                 onChange={e => setEligibility(prev => ({ ...prev, state: e.target.value }))}
               >
-                {STATE_OPTIONS.map(st => (
+                {ALL_INDIAN_STATES.filter(s => s !== 'All States').map(st => (
                   <option key={st}>{st}</option>
                 ))}
               </select>
@@ -108,13 +105,19 @@ export default function EligibilityPage() {
                 onChange={e => setEligibility(prev => ({ ...prev, income: e.target.value }))}
                 type="number"
                 min="0"
+                placeholder="e.g. 250000"
               />
             </label>
           </div>
 
-          <button className="primary-btn" onClick={handleCheckGuidance}>
-            Find relevant guidance <span>→</span>
-          </button>
+          <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+            <button className="primary-btn" onClick={handleCheckGuidance}>
+              Find relevant guidance <span>→</span>
+            </button>
+            <button className="outline-btn" onClick={() => navigate('/explore')}>
+              Explore Schemes →
+            </button>
+          </div>
         </div>
 
         <div className="panel eligibility-result">
@@ -160,7 +163,7 @@ export default function EligibilityPage() {
           )}
 
           <div className="disclaimer">
-            ⓘ This is a transparent demo matching score, not an official eligibility result. It does not use official eligibility rules, and criteria may vary or change.
+            ⓘ This is a transparent demo matching score, not an official eligibility result. Criteria may vary or change. Always verify on official portals.
           </div>
         </div>
       </div>

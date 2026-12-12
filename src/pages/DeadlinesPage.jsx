@@ -1,7 +1,9 @@
 import { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import PageTitle from '../components/PageTitle';
 import Empty from '../components/Empty';
-import { parseDemoDeadline } from '../utils/schemeUtils';
+import { SearchIcon, BellIcon } from '../components/Icons';
+import SchemeIcon from '../components/SchemeIcon';
 import { useWelfora } from '../context/WelforaContext';
 import { categories } from '../data/categories';
 import './DeadlinesPage.css';
@@ -48,9 +50,10 @@ function parseCalendarParts(deadlineStr, parsedDate) {
   };
 }
 
-export default function DeadlinesPage({ go }) {
+export default function DeadlinesPage() {
+  // useNavigate: route to catalog when empty or exploring
+  const navigate = useNavigate();
   const {
-    schemes,
     deadlineItems,
     reminderPreferences,
     setReminderPreferences,
@@ -62,12 +65,6 @@ export default function DeadlinesPage({ go }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All categories');
   const [sortBy, setSortBy] = useState('deadline');
-
-  const allSchemes = Array.isArray(schemes) ? schemes : [];
-  const undatedSchemes = useMemo(
-    () => allSchemes.filter(s => !parseDemoDeadline(s.deadline)),
-    [allSchemes]
-  );
 
   // Filtered and sorted deadline items
   const filteredDeadlines = useMemo(() => {
@@ -105,7 +102,9 @@ export default function DeadlinesPage({ go }) {
       {/* 2. Sleek In-App Reminder Preferences Banner */}
       <div className="deadlines-preference-banner">
         <div className="preference-banner-info">
-          <div className="preference-banner-icon">🔔</div>
+          <div className="preference-banner-icon">
+            <BellIcon size={20} />
+          </div>
           <div className="preference-banner-texts">
             <h2>Deadline Alert Preferences</h2>
             <p>
@@ -145,7 +144,9 @@ export default function DeadlinesPage({ go }) {
       {reminderPreferences.upcomingDeadlines && (
         <div className="deadlines-filterbar">
           <div className="deadlines-search-wrap">
-            <span>⌕</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+              <SearchIcon size={16} />
+            </span>
             <input
               type="text"
               placeholder="Filter by scheme name, category or region..."
@@ -161,7 +162,7 @@ export default function DeadlinesPage({ go }) {
                   border: 'none',
                   color: 'var(--muted)',
                   cursor: 'pointer',
-                  fontSize: '13px',
+                  fontSize: '14.5px',
                 }}
               >
                 ✕
@@ -243,8 +244,8 @@ export default function DeadlinesPage({ go }) {
                 </div>
 
                 {/* Scheme Icon */}
-                <div className={`deadline-scheme-symbol ${scheme.color}`}>
-                  {scheme.icon}
+                <div className={`deadline-scheme-symbol ${scheme.color}`} aria-hidden="true">
+                  <SchemeIcon category={scheme.category} size={20} />
                 </div>
 
                 {/* Scheme Details */}
@@ -301,59 +302,10 @@ export default function DeadlinesPage({ go }) {
           title="No deadlines matching criteria"
           text="No explicitly dated schemes matched your search or category filter. Try clearing your filters or explore all schemes in the catalog."
           action="Explore all schemes"
-          onAction={() => go('Explore Schemes')}
+          onAction={() => navigate('/explore')}
         />
       )}
 
-      {/* 5. Undated / Rolling Verification Section */}
-      {undatedSchemes.length > 0 && (
-        <div className="undated-schemes-card">
-          <div className="undated-header-row">
-            <div className="undated-title-area">
-              <div className="undated-icon-box">🛡️</div>
-              <div className="undated-text-content">
-                <h3>Ongoing & Verification-Required Schemes</h3>
-                <p>
-                  These programmes operate year-round, follow rolling regional notifications, or vary
-                  by local implementing bodies. They do not have fixed demo closing dates.
-                </p>
-              </div>
-            </div>
-            <button
-              className="btn-details"
-              onClick={() => go('Explore Schemes')}
-            >
-              Explore All Directory →
-            </button>
-          </div>
-
-          <div className="undated-grid">
-            {undatedSchemes.map(scheme => (
-              <div
-                className="undated-mini-item"
-                key={scheme.id}
-                onClick={() => setSelectedScheme(scheme)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={e => e.key === 'Enter' && setSelectedScheme(scheme)}
-              >
-                <div className="undated-mini-left">
-                  <div className={`undated-mini-icon scheme-symbol ${scheme.color}`}>
-                    {scheme.icon}
-                  </div>
-                  <div className="undated-mini-info">
-                    <b>{scheme.name}</b>
-                    <span>{scheme.category} · {scheme.state}</span>
-                  </div>
-                </div>
-                <span className="undated-status-tag">
-                  {scheme.deadline || 'Open year-round'}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
   );
 }

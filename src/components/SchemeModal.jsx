@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { HeartIcon } from './Icons';
+import SchemeIcon from './SchemeIcon';
 
 export default function SchemeModal({ scheme, onClose, isSaved, onToggleSave, onApply }) {
   useEffect(() => {
@@ -30,8 +32,8 @@ export default function SchemeModal({ scheme, onClose, isSaved, onToggleSave, on
           ×
         </button>
 
-        <div className={`scheme-symbol large ${scheme.color}`}>
-          {scheme.icon}
+        <div className={`scheme-symbol large ${scheme.color}`} aria-hidden="true">
+          <SchemeIcon category={scheme.category} size={24} />
         </div>
 
         <span className="eyebrow">
@@ -67,16 +69,23 @@ export default function SchemeModal({ scheme, onClose, isSaved, onToggleSave, on
         <div className="modal-actions">
           <button
             className="outline-btn"
+            style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}
             onClick={() => onToggleSave(scheme.id)}
           >
-            {isSaved ? '♥ Saved' : '♡ Save scheme'}
+            <HeartIcon size={16} filled={isSaved} />
+            <span>{isSaved ? 'Saved' : 'Save scheme'}</span>
           </button>
-          <button
+          <a
+            href={scheme.applicationLink || 'https://www.myscheme.gov.in'}
+            target="_blank"
+            rel="noopener noreferrer"
             className="primary-btn"
-            onClick={() => onApply(scheme.id)}
+            onClick={() => {
+              if (onApply) onApply(scheme.id);
+            }}
           >
-            Track application <span>→</span>
-          </button>
+            Track Scheme <span>→</span>
+          </a>
         </div>
       </div>
     </div>

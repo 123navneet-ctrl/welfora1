@@ -1,7 +1,9 @@
-export default function QuickStat({ icon, title, number, color, onClick }) {
+import { memo } from 'react';
+
+const QuickStat = memo(function QuickStat({ icon, title, number, color, onClick }) {
   return (
-    <button className="quick-stat" onClick={onClick}>
-      <span className={`quick-icon ${color}`}>{icon}</span>
+    <button type="button" className="quick-stat" onClick={onClick}>
+      <span className={`quick-icon ${color}`} aria-hidden="true">{icon}</span>
       <span>
         <small>{title}</small>
         <b>{number}</b>
@@ -9,4 +11,6 @@ export default function QuickStat({ icon, title, number, color, onClick }) {
       </span>
     </button>
   );
-}
+});
+
+export default QuickStat;

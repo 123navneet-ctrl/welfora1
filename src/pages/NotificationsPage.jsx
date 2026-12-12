@@ -1,12 +1,12 @@
 import { useState, useMemo } from 'react';
 import PageTitle from '../components/PageTitle';
 import Empty from '../components/Empty';
+import { BellIcon, SettingsIcon } from '../components/Icons';
 import { useWelfora } from '../context/WelforaContext';
 import './NotificationsPage.css';
 
 export default function NotificationsPage() {
   const {
-    notifications,
     visibleNotifications,
     reminderPreferences,
     setReminderPreferences,
@@ -16,7 +16,6 @@ export default function NotificationsPage() {
   } = useWelfora();
 
   const [activeTab, setActiveTab] = useState('all'); // 'all' | 'deadline' | 'general'
-  const [searchQuery, setSearchQuery] = useState('');
 
   // Counts for tabs
   const deadlineCount = useMemo(
@@ -28,19 +27,12 @@ export default function NotificationsPage() {
     [visibleNotifications]
   );
 
-  // Filtered notifications
+  // Filtered notifications based on active tab
   const displayedNotifications = useMemo(() => {
     return visibleNotifications.filter(item => {
-      const matchesTab = activeTab === 'all' || item.kind === activeTab;
-      const matchesSearch =
-        !searchQuery ||
-        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        item.message.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (item.time && item.time.toLowerCase().includes(searchQuery.toLowerCase()));
-
-      return matchesTab && matchesSearch;
+      return activeTab === 'all' || item.kind === activeTab;
     });
-  }, [visibleNotifications, activeTab, searchQuery]);
+  }, [visibleNotifications, activeTab]);
 
   return (
     <section className="page-content notifications-page">
@@ -53,7 +45,9 @@ export default function NotificationsPage() {
       {/* 1. Overview Statistics Bar */}
       <div className="notifications-overview-grid">
         <div className="notifications-stat-card stat-violet">
-          <div className="stat-card-icon icon-violet">🔔</div>
+          <div className="stat-card-icon icon-violet">
+            <BellIcon size={22} />
+          </div>
           <div className="stat-card-content">
             <span className="stat-card-val">{visibleNotifications.length}</span>
             <span className="stat-card-label">Active Notifications</span>
@@ -88,7 +82,9 @@ export default function NotificationsPage() {
       {/* 2. Modern Preferences & Alert Channels Card */}
       <div className="notifications-preferences-card">
         <div className="preferences-card-header">
-          <div className="preferences-header-icon">⚙️</div>
+          <div className="preferences-header-icon">
+            <SettingsIcon size={20} />
+          </div>
           <div className="preferences-header-texts">
             <h2>Notification & Alert Channels</h2>
             <p>
