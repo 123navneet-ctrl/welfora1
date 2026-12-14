@@ -3,69 +3,64 @@ import { schemes as defaultSchemes } from '../src/data/schemes.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+export const SUPPORTED_FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.6-flash',
+  'gemini-3.8-flash',
+];
+
+const PLACEHOLDER_VALUES = new Set([
+  'your_gemini_api_key_here',
+  'your_actual_gemini_api_key_here',
+  'your_key_here',
+  'your_supported_gemini_model',
+]);
+
+const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2MB limit
+const fileLoadedEnv = new Map();
+
 /**
- * Dynamically read GEMINI_API_KEY from .env.local, .env, or system environment.
- * Re-reads on demand so users don't have to restart the dev server after editing their key!
+ * Normalize an env value by trimming, stripping unquoted inline comments/quotes,
+ * and rejecting empty or placeholder values.
  */
-export function getApiKey() {
-  const projectRoot = process.cwd();
-  const envFiles = [
-    path.join(projectRoot, '.env.local'),
-    path.join(projectRoot, '.env'),
-  ];
+function normalizeEnvValue(rawValue) {
+  if (typeof rawValue !== 'string') return null;
 
-  for (const envPath of envFiles) {
-    if (!fs.existsSync(envPath)) continue;
-    try {
-      const content = fs.readFileSync(envPath, 'utf8');
-      for (const rawLine of content.split(/\r?\n/)) {
-        const line = rawLine.trim();
-        if (!line || line.startsWith('#')) continue;
-        const eqIdx = line.indexOf('=');
-        if (eqIdx === -1) continue;
-        const key = line.slice(0, eqIdx).trim();
+  let val = rawValue.trim();
+  if (!val) return null;
 
-        if (key === 'GEMINI_API_KEY' || key === 'VITE_GEMINI_API_KEY') {
-          let val = line.slice(eqIdx + 1).trim();
-          // Strip inline comments if unquoted
-          if (!val.startsWith('"') && !val.startsWith("'") && val.includes('#')) {
-            val = val.split('#')[0].trim();
-          }
-          // Strip surrounding quotes
-          if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-            val = val.slice(1, -1);
-          }
-          val = val.trim();
-          if (val && val !== 'your_gemini_api_key_here' && val !== 'your_key_here') {
-            process.env.GEMINI_API_KEY = val;
-            return val;
-          }
-        }
-      }
-    } catch {
-      // Continue to next env file
-    }
+  if (!val.startsWith('"') && !val.startsWith("'") && val.includes('#')) {
+    val = val.split('#')[0].trim();
   }
 
-  // Fallback to system environment variable
-  const sysKey = process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
-  if (sysKey && sysKey !== 'your_gemini_api_key_here' && sysKey !== 'your_key_here') {
-    return sysKey.trim();
+  if (
+    (val.startsWith('"') && val.endsWith('"') && val.length >= 2) ||
+    (val.startsWith("'") && val.endsWith("'") && val.length >= 2)
+  ) {
+    val = val.slice(1, -1);
   }
 
-  return null;
+  val = val.trim();
+  if (!val || PLACEHOLDER_VALUES.has(val.toLowerCase())) {
+    return null;
+  }
+
+  return val;
 }
 
 /**
- * Get active Gemini Model
+ * Parse .env.local and .env from cwd safely without throwing if files do not exist.
+ * Never reads or promotes VITE_GEMINI_API_KEY.
  */
-export function getModelName() {
-  const projectRoot = process.cwd();
+function readLocalEnvFiles(cwd = process.cwd()) {
+  const result = new Map();
   const envFiles = [
-    path.join(projectRoot, '.env.local'),
-    path.join(projectRoot, '.env'),
+    path.join(cwd, '.env'),
+    path.join(cwd, '.env.local'),
   ];
 
+  // .env is read first and .env.local overrides .env for local development
   for (const envPath of envFiles) {
     if (!fs.existsSync(envPath)) continue;
     try {
@@ -75,21 +70,102 @@ export function getModelName() {
         if (!line || line.startsWith('#')) continue;
         const eqIdx = line.indexOf('=');
         if (eqIdx === -1) continue;
+
         const key = line.slice(0, eqIdx).trim();
-        if (key === 'GEMINI_MODEL') {
-          let val = line.slice(eqIdx + 1).trim();
-          if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-            val = val.slice(1, -1);
-          }
-          if (val.trim()) return val.trim();
+        if (!key || key === 'VITE_GEMINI_API_KEY') continue;
+
+        const val = normalizeEnvValue(line.slice(eqIdx + 1));
+        if (val !== null) {
+          result.set(key, val);
         }
       }
     } catch {
-      // Ignore
+      // Continue safely if an env file cannot be read
     }
   }
 
-  return process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  return result;
+}
+
+/**
+ * Load local .env.local and .env variables into process.env without overwriting
+ * existing server environment variables (e.g. Vercel Project Settings).
+ */
+export function loadEnvironment(options = {}) {
+  const cwd = options.cwd || process.cwd();
+  const localVars = readLocalEnvFiles(cwd);
+  const loadedKeys = [];
+
+  for (const [key, val] of localVars.entries()) {
+    if (key.startsWith('VITE_')) continue;
+
+    const currentNormalized = normalizeEnvValue(process.env[key]);
+    const wasFileLoaded = fileLoadedEnv.has(key) && process.env[key] === fileLoadedEnv.get(key);
+
+    if (!currentNormalized || wasFileLoaded) {
+      process.env[key] = val;
+      fileLoadedEnv.set(key, val);
+      loadedKeys.push(key);
+    }
+  }
+
+  return { loadedKeys };
+}
+
+/**
+ * Securely resolve GEMINI_API_KEY.
+ * Prioritizes process.env.GEMINI_API_KEY, falling back to local .env.local/.env files
+ * for local development convenience. Never reads VITE_GEMINI_API_KEY.
+ */
+export function getApiKey(options = {}) {
+  const envVal = normalizeEnvValue(process.env.GEMINI_API_KEY);
+  const wasFileLoaded =
+    fileLoadedEnv.has('GEMINI_API_KEY') &&
+    process.env.GEMINI_API_KEY === fileLoadedEnv.get('GEMINI_API_KEY');
+
+  if (envVal && !wasFileLoaded) {
+    return envVal;
+  }
+
+  const localVars = readLocalEnvFiles(options.cwd || process.cwd());
+  const localKey = localVars.get('GEMINI_API_KEY') || null;
+  if (localKey) {
+    return localKey;
+  }
+
+  return envVal || null;
+}
+
+/**
+ * Resolve active Gemini model name, prioritizing process.env.GEMINI_MODEL.
+ */
+export function getModelName(options = {}) {
+  const envModel = normalizeEnvValue(process.env.GEMINI_MODEL);
+  const wasFileLoaded =
+    fileLoadedEnv.has('GEMINI_MODEL') &&
+    process.env.GEMINI_MODEL === fileLoadedEnv.get('GEMINI_MODEL');
+
+  if (envModel && !wasFileLoaded) {
+    return envModel;
+  }
+
+  const localVars = readLocalEnvFiles(options.cwd || process.cwd());
+  const localModel = localVars.get('GEMINI_MODEL') || null;
+  if (localModel) {
+    return localModel;
+  }
+
+  return envModel || DEFAULT_GEMINI_MODEL;
+}
+
+/**
+ * Redact potential API keys from log messages before printing.
+ */
+function sanitizeLogText(text) {
+  if (typeof text !== 'string') return 'Unknown error';
+  return text
+    .replace(/AIza[0-9A-Za-z_-]+/g, '[REDACTED_KEY]')
+    .replace(/([?&]key=)[^&\s]+/gi, '$1[REDACTED]');
 }
 
 /**
@@ -140,6 +216,7 @@ export function formatMessagesForGemini(messages = []) {
   let foundFirstUser = false;
 
   for (const msg of messages) {
+    if (!msg || typeof msg !== 'object') continue;
     if (!foundFirstUser && msg.role !== 'user') {
       continue;
     }
@@ -163,13 +240,61 @@ export function formatMessagesForGemini(messages = []) {
   return contents;
 }
 
+function isInvalidApiKeyError(err) {
+  const msg = (err?.message || '').toLowerCase();
+  const details = JSON.stringify(err?.details || '').toLowerCase();
+  return (
+    msg.includes('api_key_invalid') ||
+    msg.includes('api key not valid') ||
+    msg.includes('invalid api key') ||
+    details.includes('api_key_invalid')
+  );
+}
+
+function isQuotaError(err) {
+  const msg = (err?.message || '').toLowerCase();
+  return (
+    err?.status === 429 ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('quota') ||
+    msg.includes('429')
+  );
+}
+
+function isModelUnavailableError(err) {
+  const msg = (err?.message || '').toLowerCase();
+  return (
+    err?.status === 404 ||
+    err?.status === 503 ||
+    msg.includes('high demand') ||
+    msg.includes('unavailable') ||
+    msg.includes('not found') ||
+    msg.includes('deprecated') ||
+    msg.includes('no longer available') ||
+    msg.includes('overloaded')
+  );
+}
+
+function isNetworkError(err) {
+  const msg = (err?.message || '').toLowerCase();
+  return (
+    msg.includes('fetch') ||
+    msg.includes('enotfound') ||
+    msg.includes('econnrefused') ||
+    msg.includes('econnreset') ||
+    msg.includes('etimedout') ||
+    msg.includes('timeout') ||
+    msg.includes('network')
+  );
+}
+
 /**
  * Generate a reply from Gemini API using the official @google/genai SDK.
  */
 export async function generateGeminiReply({ messages, schemes }) {
   const apiKey = getApiKey();
   if (!apiKey) {
-    const error = new Error('GEMINI_API_KEY is not configured on the server. Please set GEMINI_API_KEY in your .env or .env.local file in the project root.');
+    const error = new Error('GEMINI_API_KEY is not configured on the server.');
     error.code = 'MISSING_API_KEY';
     error.status = 503;
     throw error;
@@ -187,15 +312,14 @@ export async function generateGeminiReply({ messages, schemes }) {
   const preferredModel = getModelName();
   const candidateModels = [
     preferredModel,
-    'gemini-3.5-flash-lite',
-    'gemini-3.5-flash',
-    'gemini-3.7-flash',
+    ...SUPPORTED_FALLBACK_MODELS,
   ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
 
   const ai = new GoogleGenAI({ apiKey });
   let lastError = null;
 
-  for (const modelToTry of candidateModels) {
+  for (let idx = 0; idx < candidateModels.length; idx += 1) {
+    const modelToTry = candidateModels[idx];
     try {
       const response = await ai.models.generateContent({
         model: modelToTry,
@@ -210,101 +334,231 @@ export async function generateGeminiReply({ messages, schemes }) {
       if (reply) {
         return reply;
       }
+
+      const emptyErr = new Error('Empty response received from Gemini model.');
+      emptyErr.code = 'EMPTY_RESPONSE';
+      emptyErr.status = 502;
+      lastError = emptyErr;
     } catch (err) {
       lastError = err;
-      const msg = (err?.message || '').toLowerCase();
-      // If error is high demand (503) or model unavailable/not found (404), fallback to next candidate
-      const isRetryable = err?.status === 503 || err?.status === 404 ||
-        msg.includes('high demand') || msg.includes('unavailable') ||
-        msg.includes('not found') || msg.includes('no longer available');
 
-      if (isRetryable && candidateModels.indexOf(modelToTry) < candidateModels.length - 1) {
-        console.warn(`[Gemini API Warning]: Model ${modelToTry} unavailable (${err.message}). Falling back to next model...`);
+      if (isInvalidApiKeyError(err) || isQuotaError(err)) {
+        console.error('[Gemini API Error]:', sanitizeLogText(err?.message));
+        break;
+      }
+
+      const hasMoreFallbacks = idx < candidateModels.length - 1;
+      if (isModelUnavailableError(err) && hasMoreFallbacks) {
+        console.warn(
+          `[Gemini API Warning]: Model ${modelToTry} unavailable (${sanitizeLogText(err?.message)}). Falling back to next model...`
+        );
         continue;
       }
 
-      console.error('[Gemini API Error]:', err?.message || err);
+      console.error('[Gemini API Error]:', sanitizeLogText(err?.message));
       break;
     }
   }
 
   const err = lastError;
 
-    const msg = (err?.message || '').toLowerCase();
-    const details = JSON.stringify(err?.details || '');
-
-    if (msg.includes('api_key_invalid') || msg.includes('api key not valid') || details.includes('API_KEY_INVALID')) {
-      const error = new Error('The configured GEMINI_API_KEY is invalid. Please verify your API key from Google AI Studio.');
-      error.code = 'INVALID_API_KEY';
-      error.status = 401;
-      throw error;
-    }
-
-    if (msg.includes('resource_exhausted') || msg.includes('quota') || msg.includes('429')) {
-      const error = new Error('Gemini API rate limit or quota exceeded. Please wait a moment and try again.');
-      error.code = 'RATE_LIMIT';
-      error.status = 429;
-      throw error;
-    }
-
-    if (msg.includes('fetch') || msg.includes('enotfound') || msg.includes('econnrefused') || msg.includes('timeout')) {
-      const error = new Error('Network error communicating with Google Gemini API.');
-      error.code = 'NETWORK_ERROR';
-      error.status = 504;
-      throw error;
-    }
-
-    const error = new Error(err?.message || 'Unable to connect to Welfora Assistant.');
-    error.code = 'API_ERROR';
-    error.status = err?.status || 500;
+  if (isInvalidApiKeyError(err)) {
+    const error = new Error('The configured GEMINI_API_KEY is invalid. Please verify your API key from Google AI Studio.');
+    error.code = 'INVALID_API_KEY';
+    error.status = 401;
     throw error;
+  }
+
+  if (isQuotaError(err)) {
+    const error = new Error('Gemini API rate limit or quota exceeded. Please wait a moment and try again.');
+    error.code = 'RATE_LIMIT';
+    error.status = 429;
+    throw error;
+  }
+
+  if (isModelUnavailableError(err)) {
+    const error = new Error('The configured Gemini model is currently unavailable. Please try again shortly.');
+    error.code = 'MODEL_UNAVAILABLE';
+    error.status = 503;
+    throw error;
+  }
+
+  if (isNetworkError(err)) {
+    const error = new Error('Network error communicating with Google Gemini API.');
+    error.code = 'NETWORK_ERROR';
+    error.status = 504;
+    throw error;
+  }
+
+  if (err?.code === 'EMPTY_RESPONSE') {
+    throw err;
+  }
+
+  const error = new Error('Unable to connect to Welfora Assistant. Please try again later.');
+  error.code = 'API_ERROR';
+  error.status = (err?.status >= 400 && err?.status < 600) ? err.status : 502;
+  throw error;
 }
 
 /**
- * Node HTTP request handler for POST /api/chat.
+ * Parse JSON request body exactly once, supporting both pre-parsed req.body
+ * and Node IncomingMessage streams.
+ */
+async function parseRequestBody(req) {
+  if (req.body !== undefined) {
+    if (typeof req.body === 'string') {
+      if (!req.body.trim()) return {};
+      try {
+        return JSON.parse(req.body);
+      } catch {
+        const error = new Error('Invalid JSON payload received.');
+        error.code = 'INVALID_JSON';
+        error.status = 400;
+        throw error;
+      }
+    }
+
+    if (Buffer.isBuffer(req.body)) {
+      const text = req.body.toString('utf8');
+      if (!text.trim()) return {};
+      try {
+        return JSON.parse(text);
+      } catch {
+        const error = new Error('Invalid JSON payload received.');
+        error.code = 'INVALID_JSON';
+        error.status = 400;
+        throw error;
+      }
+    }
+
+    if (req.body && typeof req.body === 'object') {
+      return req.body;
+    }
+
+    return {};
+  }
+
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let totalBytes = 0;
+    let settled = false;
+
+    req.on('data', chunk => {
+      if (settled) return;
+      const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      totalBytes += buf.length;
+      if (totalBytes > MAX_BODY_BYTES) {
+        settled = true;
+        const error = new Error('Request payload too large.');
+        error.code = 'PAYLOAD_TOO_LARGE';
+        error.status = 413;
+        req.destroy();
+        reject(error);
+        return;
+      }
+      chunks.push(buf);
+    });
+
+    req.on('error', () => {
+      if (settled) return;
+      settled = true;
+      const error = new Error('Failed to read request body.');
+      error.code = 'INVALID_REQUEST';
+      error.status = 400;
+      reject(error);
+    });
+
+    req.on('end', () => {
+      if (settled) return;
+      settled = true;
+      const raw = Buffer.concat(chunks).toString('utf8');
+      if (!raw.trim()) {
+        resolve({});
+        return;
+      }
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        const error = new Error('Invalid JSON payload received.');
+        error.code = 'INVALID_JSON';
+        error.status = 400;
+        reject(error);
+      }
+    });
+  });
+}
+
+function sendJson(res, statusCode, payload, extraHeaders = {}) {
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json',
+    ...extraHeaders,
+  });
+  return res.end(JSON.stringify(payload));
+}
+
+/**
+ * Build safe non-secret diagnostic payload for /api/health.
+ */
+export function getDiagnostics(options = {}) {
+  const configured = Boolean(getApiKey(options));
+  const activeModel = getModelName(options);
+
+  return {
+    status: 'ok',
+    service: 'welfora-backend',
+    backendAvailable: true,
+    handlerReady: typeof handleChatRequest === 'function',
+    geminiConfigured: configured,
+    activeModel,
+    timestamp: new Date().toISOString(),
+  };
+}
+
+/**
+ * Node/Vercel HTTP request handler for GET /api/health.
+ */
+export async function handleHealthRequest(req, res) {
+  if (req.method !== 'GET') {
+    return sendJson(res, 405, {
+      error: 'METHOD_NOT_ALLOWED',
+      message: 'Method Not Allowed',
+    });
+  }
+
+  return sendJson(res, 200, getDiagnostics(), {
+    'Cache-Control': 'no-store',
+  });
+}
+
+/**
+ * Node/Vercel HTTP request handler for POST /api/chat.
  */
 export async function handleChatRequest(req, res) {
   if (req.method !== 'POST') {
-    res.writeHead(405, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ error: 'METHOD_NOT_ALLOWED', message: 'Method Not Allowed' }));
+    return sendJson(res, 405, {
+      error: 'METHOD_NOT_ALLOWED',
+      message: 'Method Not Allowed',
+    });
   }
 
-  let body = '';
-  req.on('data', chunk => {
-    body += chunk;
-    if (body.length > 2e6) { // 2MB protection
-      req.destroy();
+  try {
+    const parsed = await parseRequestBody(req);
+    const { messages, schemes } = parsed || {};
+
+    if (!messages || !Array.isArray(messages)) {
+      return sendJson(res, 400, {
+        error: 'INVALID_REQUEST',
+        message: 'Messages array is required.',
+      });
     }
-  });
 
-  req.on('end', async () => {
-    try {
-      let parsed = {};
-      if (body) {
-        try {
-          parsed = JSON.parse(body);
-        } catch {
-          res.writeHead(400, { 'Content-Type': 'application/json' });
-          return res.end(JSON.stringify({ error: 'INVALID_JSON', message: 'Invalid JSON payload received.' }));
-        }
-      }
-
-      const { messages, schemes } = parsed;
-      if (!messages || !Array.isArray(messages)) {
-        res.writeHead(400, { 'Content-Type': 'application/json' });
-        return res.end(JSON.stringify({ error: 'INVALID_REQUEST', message: 'Messages array is required.' }));
-      }
-
-      const reply = await generateGeminiReply({ messages, schemes });
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ reply }));
-    } catch (err) {
-      const status = err.status || 500;
-      res.writeHead(status, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({
-        error: err.code || 'API_ERROR',
-        message: err.message || 'Unable to connect to Welfora Assistant.'
-      }));
-    }
-  });
+    const reply = await generateGeminiReply({ messages, schemes });
+    return sendJson(res, 200, { reply });
+  } catch (err) {
+    const status = err?.status || 500;
+    return sendJson(res, status, {
+      error: err?.code || 'API_ERROR',
+      message: err?.message || 'Unable to connect to Welfora Assistant.',
+    });
+  }
 }

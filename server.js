@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleChatRequest, loadEnvironment } from './server/geminiService.js';
+import { handleChatRequest, handleHealthRequest, loadEnvironment } from './server/geminiService.js';
 
 loadEnvironment();
 
@@ -30,9 +30,8 @@ const server = http.createServer((req, res) => {
   }
 
   // Health check endpoint
-  if (req.url === '/api/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' });
-    return res.end(JSON.stringify({ status: 'ok', service: 'welfora-backend' }));
+  if (req.url === '/api/health' || req.url?.startsWith('/api/health?')) {
+    return handleHealthRequest(req, res);
   }
 
   // Serve static files from dist/ if available

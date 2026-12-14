@@ -1,13 +1,9 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
-import { handleChatRequest } from './server/geminiService.js'
+import { defineConfig } from 'vite'
+import { handleChatRequest, handleHealthRequest } from './server/geminiService.js'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  // Load environment variables from .env, .env.local, etc.
-  const env = loadEnv(mode, process.cwd(), '')
-  Object.assign(process.env, env)
-
   return {
     plugins: [
       react(),
@@ -17,10 +13,16 @@ export default defineConfig(({ mode }) => {
           server.middlewares.use('/api/chat', (req, res) => {
             handleChatRequest(req, res)
           })
+          server.middlewares.use('/api/health', (req, res) => {
+            handleHealthRequest(req, res)
+          })
         },
         configurePreviewServer(server) {
           server.middlewares.use('/api/chat', (req, res) => {
             handleChatRequest(req, res)
+          })
+          server.middlewares.use('/api/health', (req, res) => {
+            handleHealthRequest(req, res)
           })
         },
       },
