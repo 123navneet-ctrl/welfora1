@@ -13,7 +13,9 @@
 
 body {
   margin: 0;
-  min-width: 320px
+  min-width: 320px;
+  max-width: 100%;
+  overflow-x: clip
 }
 
 button,
@@ -53,6 +55,9 @@ button:focus {
   --purple2: #b44cff;
   --cyan: #44d8ff;
   min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   background: radial-gradient(ellipse at 68% 0%, #25104b55, transparent 34%), var(--bg);
   color: var(--text);
   display: flex;
@@ -408,6 +413,8 @@ button:focus {
   margin-left: var(--sidebar-w, 250px);
   min-height: 100vh;
   min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -932,7 +939,7 @@ button:focus {
 
 .metric-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin: 14px 0 16px
 }
@@ -1135,6 +1142,11 @@ button:focus {
 .light .quick-icon.orange {
   background: #fff0e3;
   color: #c77b36
+}
+
+.quick-stat > span:last-child {
+  min-width: 0;
+  flex: 1;
 }
 
 .quick-stat small {
@@ -2321,7 +2333,12 @@ button:focus {
     gap: 5px
   }
 
-  .quick-stat small {
+  .quick-stat > span:last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.quick-stat small {
     font-size: 11px
   }
 }
@@ -3085,7 +3102,12 @@ button:focus {
 }
 
 .wf.light .metric small,
-.wf.light .quick-stat small {
+.wf.light .quick-stat > span:last-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.quick-stat small {
   color: #6f8796;
 }
 
@@ -5429,7 +5451,7 @@ button:focus {
 
 .tracker-docs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 8px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
@@ -5469,4 +5491,362 @@ button:focus {
   background: var(--bg);
   color: var(--text);
   font-size: 13.5px;
+}
+
+/* =====================================================
+   COMPREHENSIVE RESPONSIVE OVERRIDES (ALL SCREEN SIZES)
+   ===================================================== */
+.metric > *,
+.dashboard-content,
+.page-content,
+.hero,
+.welcome-panel,
+.recommendation-panel,
+.deadlines-panel,
+.category-strip {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Tablet Landscape & Small Laptops (<= 1024px) */
+@media (max-width: 1024px) {
+  .wf,
+  .wf.light {
+    --sidebar-w: 210px;
+  }
+
+  .crumb {
+    display: none;
+  }
+
+  .topbar {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .top-links {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+
+  .top-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .scheme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tablet Portrait (<= 960px) */
+@media (max-width: 960px) {
+  .hero,
+  .wf.light .hero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+    background-image: linear-gradient(180deg, rgba(3, 9, 22, 0.92) 0%, rgba(9, 11, 32, 0.84) 60%, rgba(16, 9, 35, 0.65) 100%), url('/hero-bg.jpg');
+    background-position: center;
+  }
+
+  .wf.light .hero {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 248, 255, 0.88) 60%, rgba(232, 229, 255, 0.72) 100%), url('/hero-bg.jpg');
+  }
+
+  .hero-copy,
+  .wf.light .hero-copy {
+    padding: 22px 20px;
+  }
+
+  .hero-copy > p,
+  .wf.light .hero-copy > p {
+    max-width: 100%;
+  }
+
+  .hero-art,
+  .wf.light .hero-art {
+    display: none;
+  }
+
+  .metric-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-lower {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile & Phablet (<= 760px) */
+@media (max-width: 760px) {
+  .wf,
+  .wf.light {
+    --sidebar-w: 60px;
+  }
+
+  .sidebar,
+  .wf.light .sidebar {
+    width: 60px;
+    padding: 12px 6px;
+  }
+
+  .main,
+  .wf.light .main {
+    width: calc(100% - 60px);
+    margin-left: 60px;
+  }
+
+  /* Override inline display styles in Sidebar.jsx on collapsed rail */
+  .theme-switch > span,
+  .logout-btn > span:last-child,
+  .nav-link > span:not(.nav-ico) {
+    display: none !important;
+  }
+
+  .nav-link,
+  .wf.light .nav-link,
+  .theme-switch,
+  .logout-btn {
+    width: 42px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .topbar {
+    height: 48px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .top-links {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: 12px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .top-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .top-actions {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  .round {
+    width: 32px;
+    height: 32px;
+  }
+
+  .top-profile-chip {
+    padding: 4px 8px;
+    gap: 5px;
+  }
+
+  .dashboard-content,
+  .wf.light .dashboard-content {
+    padding: 10px 10px 0;
+  }
+
+  .hero-copy,
+  .wf.light .hero-copy {
+    padding: 18px 16px;
+  }
+
+  .hero h1,
+  .wf.light .hero h1 {
+    font-size: clamp(22px, 6vw, 28px);
+    letter-spacing: -0.6px;
+  }
+
+  .hero-copy > p,
+  .wf.light .hero-copy > p {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .hero-badge,
+  .wf.light .hero-badge {
+    max-width: 100%;
+    font-size: 11px;
+    white-space: normal;
+  }
+
+  .metric-row {
+    gap: 8px;
+  }
+
+  .metric {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .metric-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+
+  .metric b {
+    font-size: 18px;
+  }
+
+  .metric small {
+    font-size: 12px;
+  }
+
+  .quick-stats {
+    gap: 8px;
+  }
+
+  .quick-stat {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .quick-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+
+  .quick-stat b {
+    font-size: 18px;
+  }
+
+  .quick-stat small {
+    font-size: 11.5px;
+  }
+
+  .page-content {
+    padding: 16px 10px;
+  }
+
+  .scheme-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tracker-note-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* Small Mobile (<= 480px) */
+@media (max-width: 480px) {
+  .wf,
+  .wf.light {
+    --sidebar-w: 52px;
+  }
+
+  .sidebar,
+  .wf.light .sidebar {
+    width: 52px;
+    padding: 10px 4px;
+  }
+
+  .main,
+  .wf.light .main {
+    width: calc(100% - 52px);
+    margin-left: 52px;
+  }
+
+  .brand-mark,
+  .wf.light .brand-mark {
+    width: 30px;
+    height: 30px;
+    font-size: 15px;
+  }
+
+  .nav-link,
+  .wf.light .nav-link {
+    width: 38px;
+    height: 36px;
+  }
+
+  .theme-switch,
+  .logout-btn {
+    width: 38px;
+    padding: 8px 0;
+  }
+
+  .topbar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .top-links {
+    gap: 10px;
+  }
+
+  .top-links button,
+  .top-links a {
+    font-size: 12px;
+  }
+
+  .top-actions .mini-avatar {
+    display: grid;
+    width: 24px;
+    height: 24px;
+    font-size: 11.5px;
+  }
+
+  .top-profile-name {
+    display: none;
+  }
+
+  .top-profile-chip {
+    padding: 3px 6px;
+  }
+
+  .dashboard-content,
+  .wf.light .dashboard-content {
+    padding: 8px 8px 0;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions .primary-btn,
+  .hero-actions .hero-secondary {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .welcome-panel {
+    padding: 12px 10px;
+  }
+
+  .welcome-title h2 {
+    font-size: 18px;
+  }
+
+  .category-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}
+
+/* Extra Small Phones (<= 360px) */
+@media (max-width: 360px) {
+  .metric-row,
+  .quick-stats,
+  .category-tiles {
+    grid-template-columns: 1fr;
+  }
 }
