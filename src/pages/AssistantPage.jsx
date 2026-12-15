@@ -72,11 +72,15 @@ export default function AssistantPage() {
   const [error, setError] = useState(null);
   const [lastUserMessage, setLastUserMessage] = useState('');
 
-  const chatEndRef = useRef(null);
+  const chatMessagesRef = useRef(null);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messages.length <= 1 && !loading) return;
+    const container = chatMessagesRef.current;
+    if (container) {
+      container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+    }
   }, [messages, loading]);
 
   const sendMessage = useCallback(async (text) => {
@@ -192,7 +196,7 @@ export default function AssistantPage() {
         )}
 
         {/* Messages */}
-        <div className="chat-messages" aria-live="polite" aria-label="Conversation">
+        <div ref={chatMessagesRef} className="chat-messages" aria-live="polite" aria-label="Conversation">
           {messages.map((msg, i) => (
             <div
               key={i}
@@ -241,8 +245,6 @@ export default function AssistantPage() {
               </button>
             </div>
           )}
-
-          <div ref={chatEndRef} />
         </div>
 
         {/* Input */}
