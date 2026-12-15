@@ -230,7 +230,13 @@
 
 .auth-two-col {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.auth-three-col {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 13px;
 }
 
@@ -342,7 +348,8 @@
         padding: 28px 24px;
     }
 
-    .auth-two-col {
+    .auth-two-col,
+    .auth-three-col {
         grid-template-columns: 1fr;
     }
 }
@@ -375,6 +382,7 @@
 .form-field {
     display: grid;
     gap: 7px;
+    min-width: 0;
     color: #34415a;
     font-size: 13.5px;
     font-weight: 750;

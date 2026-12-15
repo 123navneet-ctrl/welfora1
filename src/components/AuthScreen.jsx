@@ -335,19 +335,34 @@ export default function AuthScreen({ onComplete }) {
                     </div>
 
                     <form className="auth-form" onSubmit={submit} noValidate>
-                        {mode === 'signup' && (
+                        {mode === 'signup' ? (
                             <>
-                                <InputField
-                                    label="Full name"
-                                    name="name"
-                                    value={form.name}
-                                    onChange={e => update('name', e.target.value)}
-                                    onBlur={() => handleBlur('name')}
-                                    error={getFieldError('name')}
-                                    placeholder="Enter your full name"
-                                    autoComplete="name"
-                                    required
-                                />
+                                <div className="auth-two-col">
+                                    <InputField
+                                        label="Full name"
+                                        name="name"
+                                        value={form.name}
+                                        onChange={e => update('name', e.target.value)}
+                                        onBlur={() => handleBlur('name')}
+                                        error={getFieldError('name')}
+                                        placeholder="Enter your full name"
+                                        autoComplete="name"
+                                        required
+                                    />
+
+                                    <InputField
+                                        label="Email address"
+                                        name="email"
+                                        type="email"
+                                        value={form.email}
+                                        onChange={e => update('email', e.target.value)}
+                                        onBlur={() => handleBlur('email')}
+                                        error={getFieldError('email')}
+                                        placeholder="you@example.com"
+                                        autoComplete="email"
+                                        required
+                                    />
+                                </div>
 
                                 <div className="auth-two-col">
                                     <InputField
@@ -375,7 +390,7 @@ export default function AuthScreen({ onComplete }) {
                                     />
                                 </div>
 
-                                <div className="auth-two-col">
+                                <div className={form.occupation === 'Student' ? 'auth-three-col' : 'auth-two-col'}>
                                     <SelectField
                                         label="Occupation"
                                         name="occupation"
@@ -384,6 +399,17 @@ export default function AuthScreen({ onComplete }) {
                                         onBlur={() => handleBlur('occupation')}
                                         options={occupationsList}
                                     />
+
+                                    {form.occupation === 'Student' && (
+                                        <SelectField
+                                            label="Education level"
+                                            name="education"
+                                            value={form.education}
+                                            onChange={e => update('education', e.target.value)}
+                                            onBlur={() => handleBlur('education')}
+                                            options={educationList}
+                                        />
+                                    )}
 
                                     <SelectField
                                         label="Annual household income"
@@ -394,17 +420,6 @@ export default function AuthScreen({ onComplete }) {
                                         options={incomeList}
                                     />
                                 </div>
-
-                                {form.occupation === 'Student' && (
-                                    <SelectField
-                                        label="Education level"
-                                        name="education"
-                                        value={form.education}
-                                        onChange={e => update('education', e.target.value)}
-                                        onBlur={() => handleBlur('education')}
-                                        options={educationList}
-                                    />
-                                )}
 
                                 <fieldset className="auth-interests">
                                     <legend>What benefits interest you?</legend>
@@ -431,47 +446,61 @@ export default function AuthScreen({ onComplete }) {
                                         </span>
                                     )}
                                 </fieldset>
+
+                                <div className="auth-two-col">
+                                    <PasswordField
+                                        label="Password"
+                                        name="password"
+                                        value={form.password}
+                                        onChange={e => update('password', e.target.value)}
+                                        onBlur={() => handleBlur('password')}
+                                        error={getFieldError('password')}
+                                        placeholder="Enter your password"
+                                        autoComplete="new-password"
+                                        hint="At least 8 characters with letters & numbers"
+                                        required
+                                    />
+
+                                    <PasswordField
+                                        label="Confirm password"
+                                        name="confirmPassword"
+                                        value={form.confirmPassword}
+                                        onChange={e => update('confirmPassword', e.target.value)}
+                                        onBlur={() => handleBlur('confirmPassword')}
+                                        error={getFieldError('confirmPassword')}
+                                        placeholder="Confirm your password"
+                                        autoComplete="new-password"
+                                        required
+                                    />
+                                </div>
                             </>
-                        )}
+                        ) : (
+                            <>
+                                <InputField
+                                    label="Email address"
+                                    name="email"
+                                    type="email"
+                                    value={form.email}
+                                    onChange={e => update('email', e.target.value)}
+                                    onBlur={() => handleBlur('email')}
+                                    error={getFieldError('email')}
+                                    placeholder="you@example.com"
+                                    autoComplete="email"
+                                    required
+                                />
 
-                        <InputField
-                            label="Email address"
-                            name="email"
-                            type="email"
-                            value={form.email}
-                            onChange={e => update('email', e.target.value)}
-                            onBlur={() => handleBlur('email')}
-                            error={getFieldError('email')}
-                            placeholder="you@example.com"
-                            autoComplete="email"
-                            required
-                        />
-
-                        <PasswordField
-                            label="Password"
-                            name="password"
-                            value={form.password}
-                            onChange={e => update('password', e.target.value)}
-                            onBlur={() => handleBlur('password')}
-                            error={getFieldError('password')}
-                            placeholder="Enter your password"
-                            autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                            hint={mode === 'signup' ? 'At least 8 characters with letters & numbers' : undefined}
-                            required
-                        />
-
-                        {mode === 'signup' && (
-                            <PasswordField
-                                label="Confirm password"
-                                name="confirmPassword"
-                                value={form.confirmPassword}
-                                onChange={e => update('confirmPassword', e.target.value)}
-                                onBlur={() => handleBlur('confirmPassword')}
-                                error={getFieldError('confirmPassword')}
-                                placeholder="Confirm your password"
-                                autoComplete="new-password"
-                                required
-                            />
+                                <PasswordField
+                                    label="Password"
+                                    name="password"
+                                    value={form.password}
+                                    onChange={e => update('password', e.target.value)}
+                                    onBlur={() => handleBlur('password')}
+                                    error={getFieldError('password')}
+                                    placeholder="Enter your password"
+                                    autoComplete="current-password"
+                                    required
+                                />
+                            </>
                         )}
 
                         {accountError && <p className="auth-error" role="alert">{accountError}</p>}
