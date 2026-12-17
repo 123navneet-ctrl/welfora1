@@ -1,5 +1,3 @@
-// Zustand Store: Centralized state management for Welfora catalog, user profile & application tracker
-// Syllabus Topic: Intro to Redux Toolkit or Zustand, Global vs Local state
 import { create } from 'zustand';
 import { schemes as defaultSchemes } from '../data/schemes';
 import { getSchemesFromApi } from '../services/schemeService';
@@ -24,7 +22,6 @@ const defaultAdditionalProfile = {
   notes: '',
 };
 
-// Safe localStorage loader
 function getStoredJson(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -38,19 +35,14 @@ function setStoredJson(key, val) {
   try {
     localStorage.setItem(key, JSON.stringify(val));
   } catch {
-    // Storage access unavailable
   }
 }
 
 export const useWelforaStore = create((set, get) => ({
-  // ==========================================
-  // 1. SCHEMES CATALOG & ASYNC STATE
-  // ==========================================
   apiSchemes: [],
   apiLoading: true,
   apiError: '',
 
-  // Async action: loads schemes from mock API or backend proxy
   loadSchemes: async () => {
     set({ apiLoading: true, apiError: '' });
     try {
@@ -72,15 +64,11 @@ export const useWelforaStore = create((set, get) => ({
     });
   },
 
-  // Derived catalogue getter: combines API results with fallback defaults
   getSchemes: () => {
     const api = get().apiSchemes;
     return api && api.length > 0 ? api : defaultSchemes;
   },
 
-  // ==========================================
-  // 2. USER SESSION & ELIGIBILITY PROFILE
-  // ==========================================
   authSession: getStoredJson('welfora-demo-session', null),
   profileName: (() => {
     try {
@@ -101,7 +89,6 @@ export const useWelforaStore = create((set, get) => ({
     try {
       localStorage.setItem('welfora-profile-name', name);
     } catch {
-      // Storage unavailable
     }
     set({ profileName: name });
   },
@@ -118,9 +105,6 @@ export const useWelforaStore = create((set, get) => ({
     set({ additionalProfile: next });
   },
 
-  // ==========================================
-  // 3. SAVED SCHEMES & TRACKED APPLICATIONS
-  // ==========================================
   saved: getStoredJson('welfora-saved', [2]),
   applied: getStoredJson('welfora-applied', []),
   applicationStatuses: getStoredJson('welfora-application-statuses', {}),
@@ -133,7 +117,7 @@ export const useWelforaStore = create((set, get) => ({
     const next = exists ? current.filter(x => x !== id) : [...current, id];
     setStoredJson('welfora-saved', next);
     set({ saved: next });
-    return !exists; // returns true if now saved
+    return !exists;
   },
 
   applyScheme: (id) => {
@@ -191,9 +175,6 @@ export const useWelforaStore = create((set, get) => ({
     set({ applicationNotes: nextNotes });
   },
 
-  // ==========================================
-  // 4. GLOBAL SEARCH, FILTER & MODAL STATE
-  // ==========================================
   exploreQuery: '',
   exploreCategory: 'All categories',
   exploreState: 'All states',
@@ -204,9 +185,6 @@ export const useWelforaStore = create((set, get) => ({
   setExploreState: (state) => set({ exploreState: state }),
   setSelectedScheme: (scheme) => set({ selectedScheme: scheme }),
 
-  // ==========================================
-  // 5. DEMO SCENARIO PRESETS
-  // ==========================================
   loadScenario: (scenarioType) => {
     if (scenarioType === 'student') {
       const studentProfile = { age: '20', state: 'Punjab', occupation: 'Student', income: '300000', education: 'Undergraduate' };
@@ -216,7 +194,7 @@ export const useWelforaStore = create((set, get) => ({
       setStoredJson('welfora-application-statuses', { 1: 'Preparing documents' });
       setStoredJson('welfora-document-checks', { 1: ['Identity proof (if required)', 'Bank details (if required)'] });
       setStoredJson('welfora-application-notes', { 1: 'Gathering marks sheets and college admission receipt' });
-      try { localStorage.setItem('welfora-profile-name', 'Aarav Sharma'); } catch { /* Storage unavailable */ }
+      try { localStorage.setItem('welfora-profile-name', 'Aarav Sharma'); } catch {}
 
       set({
         profileName: 'Aarav Sharma',
@@ -248,7 +226,7 @@ export const useWelforaStore = create((set, get) => ({
       setStoredJson('welfora-application-statuses', {});
       setStoredJson('welfora-document-checks', {});
       setStoredJson('welfora-application-notes', {});
-      try { localStorage.setItem('welfora-profile-name', 'Guest User'); } catch { /* Storage unavailable */ }
+      try { localStorage.setItem('welfora-profile-name', 'Guest User'); } catch {}
 
       set({
         profileName: 'Guest User',

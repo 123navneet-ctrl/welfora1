@@ -1,10 +1,5 @@
 import { useRef, useEffect } from 'react';
 
-/**
- * useDebounce — returns a stable debounced function
- * that delays calling fn until after `delay` ms have passed
- * since the last invocation.
- */
 export function useDebounce(fn, delay = 400) {
   const timer = useRef(null);
   const fnRef = useRef(fn);
@@ -21,10 +16,6 @@ export function useDebounce(fn, delay = 400) {
   };
 }
 
-/**
- * useDebounceValue — returns a debounced copy of a value.
- * The returned value updates only after `delay` ms of the input being stable.
- */
 import { useState } from 'react';
 
 export function useDebounceValue(value, delay = 400) {

@@ -1,4 +1,3 @@
-// SchemeDetailPage: Demonstrates dynamic routing with useParams (:id) and programmatic back navigation
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import EligibilityModal from '../components/EligibilityModal';
@@ -8,9 +7,7 @@ import { useWelfora } from '../context/WelforaContext';
 const TABS = ['Overview', 'Eligibility', 'Documents', 'How to Apply'];
 
 export default function SchemeDetailPage({ scheme: propScheme, onBack }) {
-  // useParams: reads :id from URL dynamic route /scheme/:id
   const { id } = useParams();
-  // useNavigate: programmatic back navigation
   const navigate = useNavigate();
   const { schemes, assessedSchemes, saved, toggleSave, applyScheme, eligibility, profileName } = useWelfora();
 
@@ -45,12 +42,10 @@ export default function SchemeDetailPage({ scheme: propScheme, onBack }) {
 
   return (
     <section className="page-content scheme-detail-page">
-      {/* Back button */}
       <button className="back-link" onClick={handleBack}>
         ← Back to schemes
       </button>
 
-      {/* Scheme Header */}
       <div className="scheme-detail-header panel">
         <div className="scheme-detail-icon-wrap">
           <div className={`scheme-symbol large ${scheme.color}`} aria-hidden="true">
@@ -99,7 +94,6 @@ export default function SchemeDetailPage({ scheme: propScheme, onBack }) {
         </div>
       </div>
 
-      {/* Tabs */}
       <div className="scheme-tabs" role="tablist">
         {TABS.map(tab => (
           <button
@@ -114,7 +108,6 @@ export default function SchemeDetailPage({ scheme: propScheme, onBack }) {
         ))}
       </div>
 
-      {/* Tab Content */}
       <div className="scheme-tab-content panel" role="tabpanel">
 
         {activeTab === 'Overview' && (
@@ -296,7 +289,6 @@ export default function SchemeDetailPage({ scheme: propScheme, onBack }) {
         )}
       </div>
 
-      {/* Eligibility Modal */}
       {showEligibilityModal && (
         <EligibilityModal
           scheme={scheme}

@@ -1,4 +1,3 @@
-// Sidebar: Demonstrates <NavLink> with active styling and useNavigate for programmatic logout
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useWelfora } from '../context/WelforaContext';
 import {
@@ -31,7 +30,6 @@ const NAV_ITEMS = [
 
 export default function Sidebar() {
   const { dark, setDark, profileName, visibleNotifications, setAuthSession } = useWelfora();
-  // useNavigate: React Router programmatic redirection
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -45,7 +43,6 @@ export default function Sidebar() {
 
   return (
     <aside className="sidebar">
-      {/* Link: Client-side navigation without page reload */}
       <Link to="/" className="brand">
         <span className="brand-mark">W</span>
         <span>
@@ -56,7 +53,6 @@ export default function Sidebar() {
 
       <div className="side-nav">
         {NAV_ITEMS.map(([label, IconComponent, path]) => (
-          // NavLink: Automatically applies active class when matching current route
           <NavLink
             key={label}
             to={path}

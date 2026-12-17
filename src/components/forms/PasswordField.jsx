@@ -1,5 +1,3 @@
-// PasswordField: Accessible, reusable password input with visibility toggle
-// Syllabus Topic: Reusable input components in React
 import { useState } from 'react';
 import InputField from './InputField';
 
@@ -46,7 +44,6 @@ export default function PasswordField({
                 tabIndex={0}
             >
                 {showPassword ? (
-                    // Eye-off icon (visible state)
                     <svg
                         width="18"
                         height="18"
@@ -62,7 +59,6 @@ export default function PasswordField({
                         <line x1="1" y1="1" x2="23" y2="23" />
                     </svg>
                 ) : (
-                    // Eye icon (hidden state)
                     <svg
                         width="18"
                         height="18"

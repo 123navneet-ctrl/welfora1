@@ -17,7 +17,6 @@ const OCCUPATION_OPTIONS = [
 ];
 
 export default function EligibilityPage() {
-  // useNavigate: route to detailed profile questionnaire
   const navigate = useNavigate();
   const {
     eligibility,

@@ -1,5 +1,3 @@
-// ThemeContext: Demonstrates Context API + custom usePersistentState hook
-// Syllabus Topic: Context API, Custom Hooks & Memoized Provider Values
 import { createContext, useContext, useEffect, useCallback, useMemo } from 'react';
 import { usePersistentState } from '../hooks/usePersistentState';
 
@@ -8,7 +6,6 @@ const ThemeContext = createContext(null);
 export function ThemeProvider({ children }) {
   const [dark, setDark] = usePersistentState('welfora-dark', true);
 
-  // Sync root document data-theme attribute for CSS accessibility
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
   }, [dark]);
@@ -29,7 +26,6 @@ export function ThemeProvider({ children }) {
   );
 }
 
-// Custom hook to consume ThemeContext safely
 export function useTheme() {
   const context = useContext(ThemeContext);
   if (!context) {

@@ -118,7 +118,6 @@ describe('AuthScreen (Login & Sign Up) UI and Integration Tests', () => {
     const stored = JSON.parse(localStorage.getItem('welfora-demo-accounts') || '{}');
     expect(stored['aarav@example.com']).toBeDefined();
 
-    // Remount to verify duplicate account rejection
     unmount();
     const secondComplete = jest.fn();
     render(<AuthScreen onComplete={secondComplete} />);
@@ -162,12 +161,10 @@ describe('AuthScreen (Login & Sign Up) UI and Integration Tests', () => {
     render(<AuthScreen onComplete={onComplete} />);
     await user.click(screen.getByRole('button', { name: /^log in$/i }));
 
-    // Empty login submit triggers validation
     await user.click(screen.getByRole('button', { name: /log in →/i }));
     expect(await screen.findByText(/email address is required/i)).toBeInTheDocument();
     expect(screen.getByText(/^password is required\.$/i)).toBeInTheDocument();
 
-    // Incorrect password triggers auth error
     await user.type(screen.getByLabelText(/email address/i), 'citizen@welfora.in');
     await user.type(screen.getByLabelText(/^password/i), 'WrongPass99');
     await user.click(screen.getByRole('button', { name: /log in →/i }));
@@ -176,7 +173,6 @@ describe('AuthScreen (Login & Sign Up) UI and Integration Tests', () => {
     ).toBeInTheDocument();
     expect(onComplete).not.toHaveBeenCalled();
 
-    // Valid credentials log in successfully
     const passwordInput = screen.getByLabelText(/^password/i);
     await user.clear(passwordInput);
     await user.type(passwordInput, 'Password123');

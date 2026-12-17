@@ -111,13 +111,11 @@ describe('Dashboard Component Set (Unit & UI Tests)', () => {
     expect(screen.getByRole('link', { name: /all schemes/i })).toHaveAttribute('href', '/explore');
     expect(screen.getByRole('link', { name: /ask the ai assistant/i })).toHaveAttribute('href', '/chatbot');
 
-    // Social media controls must be plain buttons with no anchor/href links
     const socialGroup = screen.getByRole('group', { name: /social media/i });
     const socialButtons = socialGroup.querySelectorAll('button');
     expect(socialButtons).toHaveLength(5);
     expect(socialGroup.querySelectorAll('a')).toHaveLength(0);
 
-    // Ensure bottom-right tech badge from reference screenshot is NOT included
     expect(screen.queryByText(/java 17 jdbc backend/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/student practical demo/i)).not.toBeInTheDocument();
   });

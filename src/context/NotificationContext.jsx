@@ -1,5 +1,3 @@
-// NotificationContext: Demonstrates Context API + custom usePersistentState hook
-// Syllabus Topic: Context API, Scoped State Architecture & Custom Hooks
 import { createContext, useContext, useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { initialNotifications } from '../data/notifications';
 import { usePersistentState } from '../hooks/usePersistentState';
@@ -13,12 +11,10 @@ const defaultPreferences = {
 };
 
 export function NotificationProvider({ children }) {
-  // Toast notification state
   const [toast, setToast] = useState('');
-  const [toastType, setToastType] = useState('success'); // 'success' | 'error' | 'info'
+  const [toastType, setToastType] = useState('success');
   const toastTimerRef = useRef(null);
 
-  // Persisted notifications feed and preferences via custom usePersistentState hook
   const [notifications, setNotifications] = usePersistentState(
     'welfora-notifications',
     initialNotifications
@@ -28,7 +24,6 @@ export function NotificationProvider({ children }) {
     defaultPreferences
   );
 
-  // Cleanup toast timer on unmount
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) {
@@ -37,7 +32,6 @@ export function NotificationProvider({ children }) {
     };
   }, []);
 
-  // Helper to trigger transient toast feedback safely without overlapping timers
   const notify = useCallback((message, type = 'success') => {
     setToast(message);
     setToastType(type);
@@ -50,7 +44,6 @@ export function NotificationProvider({ children }) {
     }, 3000);
   }, []);
 
-  // Filtered notifications based on user preferences
   const visibleNotifications = useMemo(() => {
     return notifications
       .filter(n => n.kind !== 'deadline' || reminderPreferences.upcomingDeadlines)

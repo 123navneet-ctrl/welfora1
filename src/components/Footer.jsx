@@ -25,7 +25,6 @@ const Footer = memo(function Footer() {
     <footer className="site-footer" aria-label="Portal Footer">
       <div className="site-footer-inner">
         <div className="site-footer-grid">
-          {/* Column 1: Brand, Helpline & Social Media Buttons (no links) */}
           <div className="footer-brand-col">
             <Link to="/" className="footer-brand-head">
               <span className="footer-brand-mark" aria-hidden="true">W</span>
@@ -71,7 +70,6 @@ const Footer = memo(function Footer() {
             </div>
           </div>
 
-          {/* Column 2: Explore */}
           <div className="footer-link-col">
             <h3>Explore</h3>
             <ul>
@@ -83,7 +81,6 @@ const Footer = memo(function Footer() {
             </ul>
           </div>
 
-          {/* Column 3: Help & Guidance */}
           <div className="footer-link-col">
             <h3>Help &amp; Guidance</h3>
             <ul>
@@ -95,7 +92,6 @@ const Footer = memo(function Footer() {
             </ul>
           </div>
 
-          {/* Column 4: About & Official Portals */}
           <div className="footer-link-col">
             <h3>About</h3>
             <ul>
@@ -124,7 +120,6 @@ const Footer = memo(function Footer() {
           </div>
         </div>
 
-        {/* Important Notice Callout */}
         <div className="footer-notice-box" role="note">
           <span className="footer-notice-icon" aria-hidden="true">
             <AlertCircleIcon size={18} />
@@ -137,7 +132,6 @@ const Footer = memo(function Footer() {
           </p>
         </div>
 
-        {/* Bottom Copyright Bar (left only — nothing on bottom right per specification) */}
         <div className="footer-bottom-bar">
           <span>© 2026 Welfora. Making public support simpler to navigate.</span>
         </div>

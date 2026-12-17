@@ -4,7 +4,6 @@ import { SunIcon, MoonIcon } from '../components/Icons';
 import { useWelfora } from '../context/WelforaContext';
 
 export default function ProfileSettingsPage({ title = 'Profile' }) {
-  // useNavigate: programmatically navigate to sub-pages
   const navigate = useNavigate();
   const {
     profileName,
@@ -73,7 +72,6 @@ export default function ProfileSettingsPage({ title = 'Profile' }) {
           </button>
         </div>
 
-        {/* Demo Scenarios & Test Suite */}
         <div className="setting-row" style={{ flexWrap: 'wrap', gap: '8px' }}>
           <div>
             <b>Demo Scenarios & Testing</b>

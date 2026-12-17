@@ -17,7 +17,6 @@ export function formatDaysRemaining(date) {
   return `${days} days left · demo date`;
 }
 
-// Transparent demo matching rules: these suggest what to review, never confirm official eligibility.
 export function assessSchemeFit(scheme, profile) {
   let score = 42;
   const reasons = [];

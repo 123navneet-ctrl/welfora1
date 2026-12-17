@@ -20,7 +20,6 @@ import {
 import { categories } from '../data/categories';
 import { ALL_INDIAN_STATES } from '../services/schemeService';
 import { formatDaysRemaining } from '../utils/schemeUtils';
-// Context API: Consuming shared state via custom useWelfora hook
 import { useWelfora } from '../context/WelforaContext';
 
 const HOW_IT_WORKS = [
@@ -55,7 +54,6 @@ const HOW_IT_WORKS = [
 ];
 
 export default function Dashboard() {
-  // useNavigate: React Router hook for programmatic navigation
   const navigate = useNavigate();
   const {
     schemes,
@@ -73,14 +71,12 @@ export default function Dashboard() {
 
   const totalSchemesCount = schemes?.length || 0;
 
-  // useMemo: Memoizes filtered eligible schemes based on assessment fit score
   const eligibleSchemes = useMemo(() => {
     return (assessedSchemes || []).filter(s => (s.fit?.score || 0) >= 55);
   }, [assessedSchemes]);
 
   const eligibleCount = eligibleSchemes.length;
 
-  // Derived metric for states & UTs (excluding 'All States' placeholder)
   const statesCoveredCount = useMemo(() => {
     return ALL_INDIAN_STATES.filter(s => s !== 'All States').length;
   }, []);
@@ -109,7 +105,6 @@ export default function Dashboard() {
 
   return (
     <section className="dashboard-content">
-      {/* Hero Banner */}
       <div className="hero">
         <div className="hero-copy">
           <div className="hero-badge">
@@ -174,7 +169,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* API status */}
       {apiLoading && (
         <div className="api-status-banner">
           <span className="loading-dots"><span /><span /><span /></span>
@@ -188,7 +182,6 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* Metrics Row - Props: Reusable memoized Metric components parameterized via props */}
       <div className="metric-row">
         <Metric
           icon={<LandmarkIcon size={20} />}
@@ -216,7 +209,6 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* Welcome & Quick Stats */}
       <div className="welcome-panel">
         <div className="welcome-title">
           <div>
@@ -271,7 +263,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Dashboard Lower Grid */}
       <div className="dashboard-lower">
         <div className="panel recommendation-panel">
           <div className="panel-heading">
@@ -342,7 +333,6 @@ export default function Dashboard() {
             )}
           </div>
 
-          {/* Welfora Assistant CTA */}
           <button type="button" className="assistant-banner" onClick={goToAssistant}>
             <span className="assistant-mini" aria-hidden="true">
               <BotIcon size={20} />
@@ -357,7 +347,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Category Strip */}
       <div className="category-strip">
         <div className="panel-heading">
           <div>
@@ -384,7 +373,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* How Welfora Works */}
       <div className="how-it-works" id="how-it-works">
         <div className="panel-heading">
           <div>

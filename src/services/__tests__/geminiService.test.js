@@ -1,6 +1,3 @@
-/**
- * @jest-environment node
- */
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -87,9 +84,11 @@ describe('Gemini Service & Serverless API Integration', () => {
     delete process.env.VITE_GEMINI_API_KEY;
     delete process.env.GEMINI_MODEL;
     tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'welfora-env-test-'));
+    jest.spyOn(process, 'cwd').mockReturnValue(tempDir);
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     process.env = { ...originalEnv };
     if (tempDir && fs.existsSync(tempDir)) {
       fs.rmSync(tempDir, { recursive: true, force: true });

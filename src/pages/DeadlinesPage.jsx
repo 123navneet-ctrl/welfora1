@@ -51,7 +51,6 @@ function parseCalendarParts(deadlineStr, parsedDate) {
 }
 
 export default function DeadlinesPage() {
-  // useNavigate: route to catalog when empty or exploring
   const navigate = useNavigate();
   const {
     deadlineItems,
@@ -66,7 +65,6 @@ export default function DeadlinesPage() {
   const [selectedCategory, setSelectedCategory] = useState('All categories');
   const [sortBy, setSortBy] = useState('deadline');
 
-  // Filtered and sorted deadline items
   const filteredDeadlines = useMemo(() => {
     return deadlineItems
       .filter(scheme => {
@@ -84,7 +82,6 @@ export default function DeadlinesPage() {
       .sort((a, b) => {
         if (sortBy === 'name') return a.name.localeCompare(b.name);
         if (sortBy === 'match') return (b.match || 0) - (a.match || 0);
-        // Default: closing soonest
         const timeA = a.parsedDeadline ? new Date(a.parsedDeadline).getTime() : Infinity;
         const timeB = b.parsedDeadline ? new Date(b.parsedDeadline).getTime() : Infinity;
         return timeA - timeB;
@@ -99,7 +96,6 @@ export default function DeadlinesPage() {
         subtitle="Stay ahead of critical dates and application cutoffs. Schemes with explicit calendar dates are sorted chronologically below."
       />
 
-      {/* 2. Sleek In-App Reminder Preferences Banner */}
       <div className="deadlines-preference-banner">
         <div className="preference-banner-info">
           <div className="preference-banner-icon">
@@ -140,7 +136,6 @@ export default function DeadlinesPage() {
         </div>
       </div>
 
-      {/* 3. Search and Filter Bar */}
       {reminderPreferences.upcomingDeadlines && (
         <div className="deadlines-filterbar">
           <div className="deadlines-search-wrap">
@@ -199,7 +194,6 @@ export default function DeadlinesPage() {
         </div>
       )}
 
-      {/* 4. Main Deadlines List */}
       {!reminderPreferences.upcomingDeadlines ? (
         <div className="deadlines-paused-notice">
           <div className="deadlines-paused-icon">🔕</div>
@@ -236,19 +230,16 @@ export default function DeadlinesPage() {
 
             return (
               <div className="deadline-card-item" key={scheme.id}>
-                {/* Visual Calendar Badge */}
                 <div className="deadline-calendar-badge">
                   <span className="calendar-month">{cal.month}</span>
                   <span className="calendar-day">{cal.day}</span>
                   <span className="calendar-year">{cal.year}</span>
                 </div>
 
-                {/* Scheme Icon */}
                 <div className={`deadline-scheme-symbol ${scheme.color}`} aria-hidden="true">
                   <SchemeIcon category={scheme.category} size={20} />
                 </div>
 
-                {/* Scheme Details */}
                 <div className="deadline-info-block">
                   <div className="deadline-info-header">
                     <h3>{scheme.name}</h3>
@@ -264,7 +255,6 @@ export default function DeadlinesPage() {
                   </div>
                 </div>
 
-                {/* Urgency & Days Remaining */}
                 <div className="deadline-urgency-wrapper">
                   <span className={`urgency-badge ${urgency.level}`}>
                     {urgency.text}
@@ -274,7 +264,6 @@ export default function DeadlinesPage() {
                   </span>
                 </div>
 
-                {/* Actions */}
                 <div className="deadline-actions-group">
                   <button
                     className="btn-details"

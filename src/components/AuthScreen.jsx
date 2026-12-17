@@ -111,10 +111,8 @@ function validateForm(data, currentMode) {
 
 export default function AuthScreen({ onComplete }) {
     const [mode, setMode] = useState('signup');
-    // Controlled component: React state drives all input field values
     const [form, setForm] = useState(initialForm);
     const [accountError, setAccountError] = useState('');
-    // Validation strategy: field-level touch tracking and error evaluation
     const [touched, setTouched] = useState({});
     const [submitAttempted, setSubmitAttempted] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -193,7 +191,6 @@ export default function AuthScreen({ onComplete }) {
                 },
             };
 
-            // Prototype only: localStorage is not secure account storage.
             let accounts = {};
             try {
                 accounts = JSON.parse(

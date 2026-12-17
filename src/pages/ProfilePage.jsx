@@ -6,7 +6,6 @@ import { useWelfora } from '../context/WelforaContext';
 import './ProfilePage.css';
 
 export default function ProfilePage() {
-  // useNavigate: route between Profile and Settings / Explore
   const navigate = useNavigate();
   const {
     profileName,
@@ -21,7 +20,6 @@ export default function ProfilePage() {
     notify,
   } = useWelfora();
 
-  // Signup Details (Immutable / Non-changeable registration data)
   const signupName = authSession?.name || profileName || 'Welfora Citizen';
   const signupEmail = authSession?.email || 'citizen@welfora.in';
   const signupAge = authSession?.profile?.age || eligibility?.age || '20';
@@ -37,7 +35,6 @@ export default function ProfilePage() {
       ? authSession.profile.interests
       : ['Scholarships & Education', 'General Financial Assistance'];
 
-  // Additional Details State (Editable)
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState({ ...additionalProfile });
 
@@ -64,7 +61,6 @@ export default function ProfilePage() {
     setDraft(prev => ({ ...prev, [field]: val }));
   };
 
-  // Preferences toggles
   const togglePreference = key => {
     if (!setReminderPreferences) return;
     const updated = {
@@ -98,7 +94,6 @@ export default function ProfilePage() {
         subtitle="Review your verified credentials, update additional citizen attributes, and configure your welfare platform preferences."
       />
 
-      {/* Citizen Hero Card */}
       <div className="profile-hero-card">
         <div className="profile-hero-left">
           <div className="profile-large-avatar">
@@ -137,9 +132,6 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* =====================================================================
-          SECTION 1: PERSONAL DETAILS (VERTICAL STRUCTURED LIST)
-          ===================================================================== */}
       <div className="profile-section-panel">
         <div className="profile-section-header">
           <div className="section-header-title">
@@ -156,7 +148,6 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Vertical List of Personal Details */}
         <div className="vertical-details-group">
           <div className="detail-vertical-row">
             <div className="detail-row-header">
@@ -261,9 +252,6 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* =====================================================================
-          SECTION 2: ADDITIONAL CITIZEN DETAILS (VERTICAL LIST & FORM)
-          ===================================================================== */}
       <div className="profile-section-panel">
         <div className="profile-section-header">
           <div className="section-header-title">
@@ -288,7 +276,6 @@ export default function ProfilePage() {
         </div>
 
         {!isEditing ? (
-          /* View Mode: Vertical List */
           <div className="vertical-details-group">
             <div className="detail-vertical-row editable-row">
               <div className="detail-row-header">
@@ -412,7 +399,6 @@ export default function ProfilePage() {
             </div>
           </div>
         ) : (
-          /* Edit Mode: Clean Form */
           <form className="additional-edit-form" onSubmit={handleSaveAdditional}>
             <div className="edit-mode-notice">
               <span>✍️</span>
@@ -589,9 +575,6 @@ export default function ProfilePage() {
         )}
       </div>
 
-      {/* =====================================================================
-          SECTION 3: PREFERENCES (VERTICAL STRUCTURED ROWS)
-          ===================================================================== */}
       <div className="profile-section-panel">
         <div className="profile-section-header">
           <div className="section-header-title">
@@ -609,7 +592,6 @@ export default function ProfilePage() {
         </div>
 
         <div className="vertical-details-group">
-          {/* 1. Theme Preference */}
           <div className="detail-vertical-row pref-vertical-row">
             <div className="pref-row-left">
               <span className="pref-row-icon">
@@ -632,7 +614,6 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* 2. Upcoming Deadlines */}
           <div className="detail-vertical-row pref-vertical-row">
             <div className="pref-row-left">
               <span className="pref-row-icon">⏱️</span>
@@ -655,7 +636,6 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* 3. In-App Tips */}
           <div className="detail-vertical-row pref-vertical-row">
             <div className="pref-row-left">
               <span className="pref-row-icon">💡</span>
@@ -678,7 +658,6 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          {/* 4. Weekly Digest */}
           <div className="detail-vertical-row pref-vertical-row">
             <div className="pref-row-left">
               <span className="pref-row-icon">📬</span>
@@ -703,7 +682,6 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* Navigation Footer */}
       <div className="profile-page-footer">
         <button className="outline-btn" onClick={() => navigate('/settings')}>
           <SettingsIcon size={15} />

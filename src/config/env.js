@@ -1,7 +1,3 @@
-// Centralized client-side environment configuration
-// Syllabus Topic: Environment variables and production config
-// Note: Only variables prefixed with VITE_ are exposed to the client bundle.
-// Secret keys (like GEMINI_API_KEY) remain strictly on the server.
 
 const metaEnv = import.meta.env || {};
 

@@ -41,7 +41,6 @@ export default function ExplorePage({
     applyScheme,
     setSelectedScheme,
     authSession,
-    // Use global explore state from context
     exploreQuery,
     setExploreQuery,
     exploreCategory,
@@ -55,7 +54,7 @@ export default function ExplorePage({
 
   const [fitFilter, setFitFilter] = useState('all');
   const [sortBy, setSortBy] = useState('recommended');
-  const [viewMode, setViewMode] = useState('pagination'); // 'pagination' | 'infinite'
+  const [viewMode, setViewMode] = useState('pagination');
   const [currentPage, setCurrentPage] = useState(1);
   const [infiniteCount, setInfiniteCount] = useState(6);
   const sentinelRef = useRef(null);
@@ -66,7 +65,6 @@ export default function ExplorePage({
     [authSession]
   );
 
-  // Debounce search — only filter 400ms after typing stops
   const debouncedQuery = useDebounceValue(exploreQuery, 400);
 
   const filtered = useMemo(() => {
@@ -115,7 +113,6 @@ export default function ExplorePage({
     });
   }, [debouncedQuery, exploreCategory, exploreState, fitFilter, sortBy]);
 
-  // Infinite scroll: IntersectionObserver loads more schemes when sentinel enters viewport
   useEffect(() => {
     if (viewMode !== 'infinite') return undefined;
     const node = sentinelRef.current;
@@ -151,7 +148,6 @@ export default function ExplorePage({
         subtitle="Find support that fits your needs. Verify all details on official government portals before applying."
       />
 
-      {/* API loading/error banners */}
       {apiLoading && (
         <div className="api-status-banner">
           <span className="loading-dots"><span /><span /><span /></span>
@@ -285,7 +281,6 @@ export default function ExplorePage({
         />
       )}
 
-      {/* Pagination Mode */}
       {viewMode === 'pagination' && filtered.length > pageSize && (
         <div className="pagination-row">
           <button
@@ -330,7 +325,6 @@ export default function ExplorePage({
         </div>
       )}
 
-      {/* Infinite Scroll Mode Sentinel */}
       {viewMode === 'infinite' && filtered.length > 0 && (
         <div className="infinite-scroll-footer" ref={sentinelRef}>
           {infiniteCount < filtered.length ? (

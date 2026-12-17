@@ -17,7 +17,7 @@ export function usePersistentState(key, fallback, options = {}) {
   const deserialize = options.deserialize || defaultDeserialize;
   const [value, setValue] = useState(() => readStoredValue(key, fallback, deserialize));
   useEffect(() => {
-    try { localStorage.setItem(key, serialize(value)); } catch { /* Storage may be unavailable in private browsing. */ }
+    try { localStorage.setItem(key, serialize(value)); } catch {}
   }, [key, value, serialize]);
   return [value, setValue];
 }

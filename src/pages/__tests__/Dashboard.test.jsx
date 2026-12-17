@@ -21,10 +21,8 @@ describe('Dashboard Page Integration Tests', () => {
       </MemoryRouter>
     );
 
-    // Hero section intact
     expect(screen.getByRole('heading', { name: /find\. understand\./i })).toBeInTheDocument();
 
-    // Wait for async scheme catalog load
     await waitFor(() => {
       expect(screen.getAllByText('Available Schemes').length).toBeGreaterThanOrEqual(2);
     });
@@ -33,10 +31,8 @@ describe('Dashboard Page Integration Tests', () => {
     expect(screen.getByText('36')).toBeInTheDocument();
     expect(screen.getByText(/scheme categories/i)).toBeInTheDocument();
 
-    // Welcome & personalized student profile
     expect(screen.getByRole('heading', { name: /welcome, aarav sharma/i })).toBeInTheDocument();
 
-    // Lower panels & category tiles
     expect(screen.getByRole('heading', { name: /top recommended for you/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /upcoming deadlines/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /explore by category/i })).toBeInTheDocument();
@@ -58,15 +54,12 @@ describe('Dashboard Page Integration Tests', () => {
       </MemoryRouter>
     );
 
-    // Wait for catalog load
     const firstRecommendation = await screen.findByRole('button', {
       name: /view details for pm vidyalakshmi education loan/i,
     });
 
-    // Global Footer is present on the page with helpline
     expect(screen.getByText('1800-11-4000')).toBeInTheDocument();
 
-    // Clicking a recommended scheme opens SchemeModal dialog
     await user.click(firstRecommendation);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /pm vidyalakshmi education loan/i })).toBeInTheDocument();
@@ -74,7 +67,6 @@ describe('Dashboard Page Integration Tests', () => {
     await user.click(screen.getByRole('button', { name: /close scheme details/i }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    // Simulated API error banner and retry button recovery
     act(() => {
       useWelforaStore.getState().simulateApiError();
     });

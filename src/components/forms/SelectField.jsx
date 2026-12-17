@@ -1,5 +1,3 @@
-// SelectField: Accessible, reusable dropdown select component
-// Syllabus Topic: Reusable input components in React
 
 export default function SelectField({
     label,

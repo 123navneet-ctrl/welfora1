@@ -2605,11 +2605,6 @@ button:focus {
   }
 }
 
-/* ======================================================================
-   WELFORA LIGHT MODE — reference-led visual system
-   All rules are scoped to .wf.light so the original dark mode is untouched.
-   Existing components, interactions, and responsive breakpoints are retained.
-   ====================================================================== */
 .wf.light {
   --bg: #f0f7fa;
   --side: #fbfeff;
@@ -2916,7 +2911,6 @@ button:focus {
   background: transparent;
 }
 
-/* A softer, architectural Parliament illustration built from the existing hero elements. */
 .wf.light .building-grid {
   bottom: 15px;
   width: 218px;
@@ -3014,7 +3008,6 @@ button:focus {
   border-color: rgba(64, 160, 170, .16);
 }
 
-/* Tricolour flag is already present in the background artwork */
 .wf.light .hero-art::after {
   display: none;
 }
@@ -3559,7 +3552,6 @@ button:focus {
   }
 }
 
-/*logout css*/
 .logout-btn {
   display: flex;
   align-items: center;
@@ -3596,7 +3588,6 @@ button:focus {
   border-color: #e8b0b8;
 }
 
-/* Fullscreen personalization screen */
 .wf-personalizing {
   position: fixed;
   inset: 0;
@@ -3718,9 +3709,6 @@ button:focus {
   }
 }
 
-/* =====================================================
-   TOAST VARIANTS
-   ===================================================== */
 .toast-success {
   background: linear-gradient(135deg, #1a4a2e, #0f3320);
   border-left: 3px solid #34d399;
@@ -3736,9 +3724,6 @@ button:focus {
   border-left: 3px solid #60a5fa;
 }
 
-/* =====================================================
-   API STATUS BANNER - LOADING DOTS
-   ===================================================== */
 .loading-dots {
   display: inline-flex;
   gap: 3px;
@@ -3788,9 +3773,6 @@ button:focus {
   font-size: 12.5px;
 }
 
-/* =====================================================
-   HOW IT WORKS SECTION
-   ===================================================== */
 .how-it-works {
   margin-top: 32px;
   padding: 0 0 32px;
@@ -3893,9 +3875,6 @@ button:focus {
   line-height: 1.6;
 }
 
-/* =====================================================
-   SCHEME DETAIL PAGE
-   ===================================================== */
 .scheme-detail-page {}
 
 .back-link {
@@ -3998,7 +3977,6 @@ button:focus {
   background: rgba(248, 113, 113, 0.08);
 }
 
-/* TABS */
 .scheme-tabs {
   display: flex;
   gap: 0;
@@ -4030,7 +4008,6 @@ button:focus {
   font-weight: 600;
 }
 
-/* Tab Panels */
 .scheme-tab-content {
   padding: 28px;
 }
@@ -4091,7 +4068,6 @@ button:focus {
   word-break: break-all;
 }
 
-/* Eligibility tab */
 .eligibility-info-block {
   background: var(--panel2);
   border: 1px solid var(--line);
@@ -4177,7 +4153,6 @@ button:focus {
   margin-top: 16px;
 }
 
-/* Documents tab */
 .documents-note {
   color: var(--muted);
   font-size: 12.5px;
@@ -4209,7 +4184,6 @@ button:focus {
   flex-shrink: 0;
 }
 
-/* How to apply tab */
 .how-to-apply-block {
   background: var(--panel2);
   border: 1px solid var(--line);
@@ -4270,9 +4244,6 @@ button:focus {
   margin-bottom: 16px;
 }
 
-/* =====================================================
-   ELIGIBILITY MODAL
-   ===================================================== */
 .eligibility-modal {
   position: relative;
   background: var(--panel);
@@ -4432,9 +4403,6 @@ button:focus {
   flex-wrap: wrap;
 }
 
-/* =====================================================
-   CHATBOT / ASSISTANT PAGE
-   ===================================================== */
 .chat-outer {
   display: flex;
   flex-direction: column;
@@ -4500,7 +4468,6 @@ button:focus {
   color: var(--muted);
 }
 
-/* Suggestions */
 .chat-suggestions {
   padding: 16px 24px;
   border-bottom: 1px solid var(--line);
@@ -4542,7 +4509,6 @@ button:focus {
   cursor: not-allowed;
 }
 
-/* Messages */
 .chat-messages {
   flex: 1;
   overflow-y: auto;
@@ -4611,7 +4577,6 @@ button:focus {
   border-top-right-radius: 4px;
 }
 
-/* Typing indicator / Thinking state */
 .typing-indicator {
   display: flex;
   gap: 6px;
@@ -4650,7 +4615,6 @@ button:focus {
   animation-delay: 0.45s;
 }
 
-/* Markdown bubble text formatting */
 .bubble-text-inner {
   display: flex;
   flex-direction: column;
@@ -4677,7 +4641,6 @@ button:focus {
   flex-shrink: 0;
 }
 
-/* Chat error */
 .chat-error-block {
   display: flex;
   align-items: center;
@@ -4718,7 +4681,6 @@ button:focus {
   color: #fff;
 }
 
-/* Input form */
 .chat-input-form {
   display: flex;
   gap: 10px;
@@ -4763,9 +4725,6 @@ button:focus {
   line-height: 1.5;
 }
 
-/* =====================================================
-   PAGINATION
-   ===================================================== */
 .pagination-pages {
   display: flex;
   gap: 4px;
@@ -4824,9 +4783,6 @@ button:focus {
   color: var(--text);
 }
 
-/* =====================================================
-   RESPONSIVE — TABLET
-   ===================================================== */
 @media (max-width: 900px) {
   .scheme-detail-header {
     grid-template-columns: auto 1fr;
@@ -4848,9 +4804,6 @@ button:focus {
   }
 }
 
-/* =====================================================
-   RESPONSIVE — MOBILE
-   ===================================================== */
 @media (max-width: 600px) {
   .find-two-col {
     grid-template-columns: 1fr;
@@ -4890,9 +4843,6 @@ button:focus {
   }
 }
 
-/* =====================================================
-   REUSABLE FORM COMPONENTS & VALIDATION STYLING
-   ===================================================== */
 .form-field-group {
   display: flex;
   flex-direction: column;
@@ -4982,9 +4932,6 @@ button:focus {
   pointer-events: none;
 }
 
-/* =====================================================
-   GOVERNMENT PORTAL REFINEMENTS & TABULAR METRICS
-   ===================================================== */
 .metric b,
 .quick-stat b {
   font-variant-numeric: tabular-nums;
@@ -5014,9 +4961,6 @@ button:focus {
   color: var(--purple);
 }
 
-/* =====================================================
-   PERSISTENT FULL-WIDTH PORTAL FOOTER
-   ===================================================== */
 .site-footer {
   margin-top: 40px;
   background: #0b1324;
@@ -5281,9 +5225,6 @@ button:focus {
   }
 }
 
-/* =====================================================
-   TOPBAR DROPDOWN, CRUD TRACKER & INFINITE SCROLL
-   ===================================================== */
 .top-dropdown-wrap {
   position: relative;
 }
@@ -5493,9 +5434,6 @@ button:focus {
   font-size: 13.5px;
 }
 
-/* =====================================================
-   COMPREHENSIVE RESPONSIVE OVERRIDES (ALL SCREEN SIZES)
-   ===================================================== */
 .metric > *,
 .dashboard-content,
 .page-content,
@@ -5508,7 +5446,6 @@ button:focus {
   max-width: 100%;
 }
 
-/* Tablet Landscape & Small Laptops (<= 1024px) */
 @media (max-width: 1024px) {
   .wf,
   .wf.light {
@@ -5544,7 +5481,6 @@ button:focus {
   }
 }
 
-/* Tablet Portrait (<= 960px) */
 @media (max-width: 960px) {
   .hero,
   .wf.light .hero {
@@ -5586,7 +5522,6 @@ button:focus {
   }
 }
 
-/* Mobile & Phablet (<= 760px) */
 @media (max-width: 760px) {
   .wf,
   .wf.light {
@@ -5605,7 +5540,6 @@ button:focus {
     margin-left: 60px;
   }
 
-  /* Override inline display styles in Sidebar.jsx on collapsed rail */
   .theme-switch > span,
   .logout-btn > span:last-child,
   .nav-link > span:not(.nav-ico) {
@@ -5744,7 +5678,6 @@ button:focus {
   }
 }
 
-/* Small Mobile (<= 480px) */
 @media (max-width: 480px) {
   .wf,
   .wf.light {
@@ -5842,7 +5775,6 @@ button:focus {
   }
 }
 
-/* Extra Small Phones (<= 360px) */
 @media (max-width: 360px) {
   .metric-row,
   .quick-stats,

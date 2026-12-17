@@ -386,7 +386,6 @@
     }
 }
 
-/* Reusable form field wrapper & controls (Task 1) */
 .form-field {
     display: grid;
     gap: 3px;
@@ -445,7 +444,6 @@
     padding-right: 42px !important;
 }
 
-/* Field validation error styling */
 .field-error {
     color: #c03545;
     font-size: 12.5px;
@@ -475,7 +473,6 @@
     color: #c03545;
 }
 
-/* Dark theme overrides */
 [data-theme='dark'] .form-field {
     color: #cbd5e1;
 }

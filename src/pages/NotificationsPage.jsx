@@ -15,9 +15,8 @@ export default function NotificationsPage() {
     restoreNotifications,
   } = useWelfora();
 
-  const [activeTab, setActiveTab] = useState('all'); // 'all' | 'deadline' | 'general'
+  const [activeTab, setActiveTab] = useState('all');
 
-  // Counts for tabs
   const deadlineCount = useMemo(
     () => visibleNotifications.filter(n => n.kind === 'deadline').length,
     [visibleNotifications]
@@ -27,7 +26,6 @@ export default function NotificationsPage() {
     [visibleNotifications]
   );
 
-  // Filtered notifications based on active tab
   const displayedNotifications = useMemo(() => {
     return visibleNotifications.filter(item => {
       return activeTab === 'all' || item.kind === activeTab;
@@ -42,7 +40,6 @@ export default function NotificationsPage() {
         subtitle="Manage your personal update feed, dismiss read tips, and configure in-app reminder preferences."
       />
 
-      {/* 1. Overview Statistics Bar */}
       <div className="notifications-overview-grid">
         <div className="notifications-stat-card stat-violet">
           <div className="stat-card-icon icon-violet">
@@ -79,7 +76,6 @@ export default function NotificationsPage() {
         </div>
       </div>
 
-      {/* 2. Modern Preferences & Alert Channels Card */}
       <div className="notifications-preferences-card">
         <div className="preferences-card-header">
           <div className="preferences-header-icon">
@@ -94,7 +90,6 @@ export default function NotificationsPage() {
         </div>
 
         <div className="preferences-toggles-grid">
-          {/* Toggle 1: Deadline Reminders */}
           <div className="preference-toggle-item">
             <div className="toggle-item-info">
               <span className="toggle-item-title">Deadline Reminders</span>
@@ -115,7 +110,6 @@ export default function NotificationsPage() {
             </label>
           </div>
 
-          {/* Toggle 2: Helpful Tips */}
           <div className="preference-toggle-item">
             <div className="toggle-item-info">
               <span className="toggle-item-title">Helpful In-App Tips</span>
@@ -136,7 +130,6 @@ export default function NotificationsPage() {
             </label>
           </div>
 
-          {/* Toggle 3: Weekly Digest */}
           <div className="preference-toggle-item">
             <div className="toggle-item-info">
               <span className="toggle-item-title">Weekly Digest (Demo)</span>
@@ -159,7 +152,6 @@ export default function NotificationsPage() {
         </div>
       </div>
 
-      {/* 3. Filter Tabs & Actions Toolbar */}
       <div className="notifications-toolbar">
         <div className="notifications-tabs-group">
           <button
@@ -204,7 +196,6 @@ export default function NotificationsPage() {
         </div>
       </div>
 
-      {/* 4. Notification Cards List */}
       {displayedNotifications.length > 0 ? (
         <div className="notifications-cards-list">
           {displayedNotifications.map(item => {
@@ -217,7 +208,6 @@ export default function NotificationsPage() {
                 }`}
                 key={item.id}
               >
-                {/* Visual Avatar Icon */}
                 <div
                   className={`notification-avatar-icon ${
                     isDeadline ? 'icon-deadline' : 'icon-general'
@@ -226,7 +216,6 @@ export default function NotificationsPage() {
                   {item.icon || (isDeadline ? '⏱️' : '✦')}
                 </div>
 
-                {/* Body Content */}
                 <div className="notification-body-content">
                   <div className="notification-tags-row">
                     <span
@@ -244,7 +233,6 @@ export default function NotificationsPage() {
                   <p>{item.message}</p>
                 </div>
 
-                {/* Dismiss Button */}
                 <button
                   className="notif-dismiss-btn"
                   aria-label={`Dismiss ${item.title}`}

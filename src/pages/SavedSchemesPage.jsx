@@ -1,5 +1,3 @@
-// SavedSchemesPage: Shortlist + Application Tracker (Full CRUD Workflow)
-// Syllabus Topic: CRUD app workflows, Tabs, Zustand selector optimization
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import PageTitle from '../components/PageTitle';
@@ -20,7 +18,6 @@ const STATUS_OPTIONS = [
 export default function SavedSchemesPage() {
   const navigate = useNavigate();
 
-  // Zustand selectors: fine-grained subscriptions for saved & tracked CRUD slices
   const saved = useWelforaStore(state => state.saved);
   const applied = useWelforaStore(state => state.applied);
   const applicationStatuses = useWelforaStore(state => state.applicationStatuses);
@@ -38,7 +35,7 @@ export default function SavedSchemesPage() {
     setSelectedScheme,
   } = useWelfora();
 
-  const [activeTab, setActiveTab] = useState('saved'); // 'saved' | 'tracker'
+  const [activeTab, setActiveTab] = useState('saved');
   const [schemeToTrack, setSchemeToTrack] = useState('');
   const [noteDrafts, setNoteDrafts] = useState({});
 
@@ -73,7 +70,6 @@ export default function SavedSchemesPage() {
         subtitle="Bookmark opportunities and track your application status, document checklists, and notes."
       />
 
-      {/* Tabs: Saved Shortlist vs Application Tracker (CRUD) */}
       <div className="scheme-tabs" role="tablist" aria-label="Saved schemes sections">
         <button
           type="button"
@@ -122,7 +118,6 @@ export default function SavedSchemesPage() {
 
       {activeTab === 'tracker' && (
         <div role="tabpanel" aria-label="Application Tracker" className="tracker-tabpanel">
-          {/* Create: Add a scheme to the Application Tracker */}
           <form className="panel tracker-create-bar" onSubmit={handleCreateTracked}>
             <div className="tracker-create-copy">
               <h2>Add Scheme to Application Tracker</h2>
@@ -151,7 +146,6 @@ export default function SavedSchemesPage() {
             </div>
           </form>
 
-          {/* Read / Update / Delete list */}
           {trackedSchemes.length > 0 ? (
             <div className="deadline-list">
               {trackedSchemes.map(scheme => {
@@ -208,7 +202,6 @@ export default function SavedSchemesPage() {
                       </div>
                     </div>
 
-                    {/* Update: Document Checklist */}
                     {docs.length > 0 && (
                       <div className="tracker-docs-grid">
                         {docs.map(doc => {
@@ -227,7 +220,6 @@ export default function SavedSchemesPage() {
                       </div>
                     )}
 
-                    {/* Update: Notes */}
                     <div className="tracker-note-row">
                       <input
                         type="text"

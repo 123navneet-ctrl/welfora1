@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import SchemeIcon from './SchemeIcon';
 
 export default function EligibilityModal({ scheme, eligibility, profileName, onClose }) {
-  // Close on Escape
   useEffect(() => {
     function onKey(e) {
       if (e.key === 'Escape') onClose();

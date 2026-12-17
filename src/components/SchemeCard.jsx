@@ -1,4 +1,3 @@
-// SchemeCard: Memoized scheme card demonstrating <Link> to dynamic routes (/scheme/:id)
 import { memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { HeartIcon, ClockIcon, CheckCircleIcon } from './Icons';
@@ -54,7 +53,6 @@ const SchemeCard = memo(function SchemeCard({ scheme, saved, onSave, onOpen }) {
             Details
           </button>
         )}
-        {/* Link: Shareable URL navigation using React Router */}
         <Link to={`/scheme/${scheme.id}`} className="primary-btn">
           View Full Details
         </Link>

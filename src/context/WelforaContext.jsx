@@ -1,5 +1,3 @@
-// WelforaContext: Unified Facade integrating Zustand store + ThemeContext + NotificationContext
-// Syllabus Topic: State Architecture, Memoization & Re-render Optimization
 import { createContext, useContext, useMemo, useEffect, useCallback } from 'react';
 import { ThemeProvider, useTheme } from './ThemeContext';
 import { NotificationProvider, useNotification } from './NotificationContext';
@@ -11,7 +9,6 @@ import { schemes as defaultSchemes } from '../data/schemes';
 const WelforaContext = createContext(null);
 
 function WelforaFacadeInner({ children }) {
-  // 1. Context API: Theme & Notifications
   const { dark, setDark, toggleTheme } = useTheme();
   const {
     toast,
@@ -27,7 +24,6 @@ function WelforaFacadeInner({ children }) {
     restoreNotifications,
   } = useNotification();
 
-  // 2. Zustand Store: Fine-grained slice selectors prevent unnecessary provider re-renders
   const apiSchemes = useWelforaStore(s => s.apiSchemes);
   const apiLoading = useWelforaStore(s => s.apiLoading);
   const apiError = useWelforaStore(s => s.apiError);
@@ -65,17 +61,14 @@ function WelforaFacadeInner({ children }) {
   const setSelectedScheme = useWelforaStore(s => s.setSelectedScheme);
   const loadScenario = useWelforaStore(s => s.loadScenario);
 
-  // Initialize catalog fetch on mount
   useEffect(() => {
     loadSchemes();
   }, [loadSchemes]);
 
-  // Derived catalog schemes
   const schemes = useMemo(() => {
     return apiSchemes && apiSchemes.length > 0 ? apiSchemes : defaultSchemes;
   }, [apiSchemes]);
 
-  // Derived scheme eligibility scoring based on current user eligibility profile
   const assessedSchemes = useMemo(() => {
     return schemes.map(s => ({
       ...s,
@@ -83,10 +76,8 @@ function WelforaFacadeInner({ children }) {
     }));
   }, [schemes, eligibility]);
 
-  // Derived deadline tracking items
   const deadlineItems = useDeadlineItems(schemes);
 
-  // Wrapped actions combining Zustand mutation with notification feedback
   const handleToggleSave = useCallback((id) => {
     const isNowSaved = toggleSave(id);
     notify(
@@ -122,7 +113,6 @@ function WelforaFacadeInner({ children }) {
     notify('Simulated API error triggered', 'error');
   }, [simulateApiError, notify]);
 
-  // Memoized context value prevents consumer re-renders unless referenced slices actually change
   const value = useMemo(() => ({
     dark,
     setDark,
@@ -232,7 +222,6 @@ function WelforaFacadeInner({ children }) {
   );
 }
 
-// Top-level Provider nesting ThemeProvider and NotificationProvider
 export function WelforaProvider({ children }) {
   return (
     <ThemeProvider>
@@ -245,7 +234,6 @@ export function WelforaProvider({ children }) {
   );
 }
 
-// Consumer hook
 export function useWelfora() {
   const context = useContext(WelforaContext);
   if (!context) {

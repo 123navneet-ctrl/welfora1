@@ -1,7 +1,3 @@
-/* ==========================================================================
-   Profile Page Styles (Welfora Design System)
-   Vertical, Noticeable Details Layout
-   ========================================================================== */
 
 .profile-page {
   display: flex;
@@ -21,9 +17,6 @@
   }
 }
 
-/* --------------------------------------------------------------------------
-   1. Citizen Hero Banner Card
-   -------------------------------------------------------------------------- */
 .profile-hero-card {
   display: flex;
   align-items: center;
@@ -149,9 +142,6 @@
   flex-shrink: 0;
 }
 
-/* --------------------------------------------------------------------------
-   2. Shared Section Panel Layout
-   -------------------------------------------------------------------------- */
 .profile-section-panel {
   display: flex;
   flex-direction: column;
@@ -226,7 +216,6 @@
   line-height: 1.4;
 }
 
-/* Badges */
 .badge-tag {
   display: inline-flex;
   align-items: center;
@@ -257,9 +246,6 @@
   border: 1px solid rgba(117, 230, 194, 0.3);
 }
 
-/* --------------------------------------------------------------------------
-   3. Vertical Details Group (Clean, Noticeable Rows)
-   -------------------------------------------------------------------------- */
 .vertical-details-group {
   display: flex;
   flex-direction: column;
@@ -366,7 +352,6 @@
   border: 1px solid rgba(68, 216, 255, 0.3);
 }
 
-/* Interests Vertical Row */
 .interests-vertical-row {
   align-items: flex-start;
   padding: 16px 20px;
@@ -418,9 +403,6 @@
   font-size: 15px;
 }
 
-/* --------------------------------------------------------------------------
-   4. Action Buttons (Edit, Save Changes, Cancel)
-   -------------------------------------------------------------------------- */
 .btn-edit-main {
   display: inline-flex;
   align-items: center;
@@ -484,9 +466,6 @@
   border-color: var(--text);
 }
 
-/* --------------------------------------------------------------------------
-   5. Edit Mode: Vertical Form Rows
-   -------------------------------------------------------------------------- */
 .additional-edit-form {
   display: flex;
   flex-direction: column;
@@ -584,9 +563,6 @@
   border-top: 1px solid var(--line);
 }
 
-/* --------------------------------------------------------------------------
-   6. Section 3: Preferences Vertical Rows
-   -------------------------------------------------------------------------- */
 .pref-vertical-row {
   display: flex;
   align-items: center;
@@ -671,9 +647,6 @@
   color: #75e6c2;
 }
 
-/* --------------------------------------------------------------------------
-   7. Page Navigation Footer
-   -------------------------------------------------------------------------- */
 .profile-page-footer {
   display: flex;
   align-items: center;
@@ -683,9 +656,6 @@
   padding-top: 6px;
 }
 
-/* --------------------------------------------------------------------------
-   8. Light Theme Support (.wf.light)
-   -------------------------------------------------------------------------- */
 .wf.light .profile-hero-card {
   background: linear-gradient(135deg, #ffffff 0%, #f6f9fc 100%);
   border-color: #dce5ed;
@@ -773,9 +743,6 @@
   color: #0b8077;
 }
 
-/* --------------------------------------------------------------------------
-   9. Responsive Adaptations
-   -------------------------------------------------------------------------- */
 @media (max-width: 720px) {
   .profile-hero-card {
     flex-direction: column;

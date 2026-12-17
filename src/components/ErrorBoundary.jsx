@@ -1,5 +1,3 @@
-// ErrorBoundary: Production-ready React error boundary for graceful fault isolation
-// Syllabus Topic: Best practices for production-ready React apps
 import { Component } from 'react';
 
 export default class ErrorBoundary extends Component {

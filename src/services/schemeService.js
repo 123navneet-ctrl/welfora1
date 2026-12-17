@@ -1,6 +1,5 @@
 import { schemes as localSchemes } from '../data/schemes';
 
-// All 28 Indian states + 8 UTs (total 36) as a shared constant used across the app
 export const ALL_INDIAN_STATES = [
   'All States',
   'Andhra Pradesh',
@@ -41,10 +40,8 @@ export const ALL_INDIAN_STATES = [
   'Puducherry',
 ];
 
-// Attempt to fetch from MyScheme API (free, no auth required).
-// Falls back to local data if unavailable. Structured so the endpoint can be replaced.
 const MYSCHEME_API = 'https://api.myscheme.gov.in/search/v4/schemes';
-const USE_REAL_API = false; // Set to true once a verified API endpoint is available
+const USE_REAL_API = false;
 
 async function fetchFromMyScheme(params = {}) {
   const url = new URL(MYSCHEME_API);
@@ -57,10 +54,7 @@ async function fetchFromMyScheme(params = {}) {
   return response.json();
 }
 
-// Local data service — returns a copy of local schemes after a brief realistic pause
 async function fetchFromLocalData() {
-  // Real fetch-like behavior: simulates network round-trip using actual fetch to a blob
-  // No setTimeout. We use a resolved promise to stay async.
   return Promise.resolve(localSchemes.map(item => ({ ...item })));
 }
 
@@ -68,7 +62,6 @@ export async function getSchemesFromApi() {
   if (USE_REAL_API) {
     try {
       const data = await fetchFromMyScheme({ lang: 'en', pageSize: 100 });
-      // Normalize API response to match internal scheme shape
       const raw = data?.data?.schemes || data?.schemes || [];
       if (raw.length === 0) throw new Error('Empty API response — using local data');
       return raw.map((s, i) => ({
@@ -89,11 +82,9 @@ export async function getSchemesFromApi() {
         applicationLink: s.applicationLink || '',
       }));
     } catch {
-      // Fall through to local data
     }
   }
   return fetchFromLocalData();
 }
 
-// Keep backwards compatibility alias
 export { getSchemesFromApi as getSchemesFromMockApi };

@@ -17,13 +17,9 @@ const PLACEHOLDER_VALUES = new Set([
   'your_supported_gemini_model',
 ]);
 
-const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2MB limit
+const MAX_BODY_BYTES = 2 * 1024 * 1024;
 const fileLoadedEnv = new Map();
 
-/**
- * Normalize an env value by trimming, stripping unquoted inline comments/quotes,
- * and rejecting empty or placeholder values.
- */
 function normalizeEnvValue(rawValue) {
   if (typeof rawValue !== 'string') return null;
 
@@ -49,10 +45,6 @@ function normalizeEnvValue(rawValue) {
   return val;
 }
 
-/**
- * Parse .env.local and .env from cwd safely without throwing if files do not exist.
- * Never reads or promotes VITE_GEMINI_API_KEY.
- */
 function readLocalEnvFiles(cwd = process.cwd()) {
   const result = new Map();
   const envFiles = [
@@ -60,7 +52,6 @@ function readLocalEnvFiles(cwd = process.cwd()) {
     path.join(cwd, '.env.local'),
   ];
 
-  // .env is read first and .env.local overrides .env for local development
   for (const envPath of envFiles) {
     if (!fs.existsSync(envPath)) continue;
     try {
@@ -80,17 +71,12 @@ function readLocalEnvFiles(cwd = process.cwd()) {
         }
       }
     } catch {
-      // Continue safely if an env file cannot be read
     }
   }
 
   return result;
 }
 
-/**
- * Load local .env.local and .env variables into process.env without overwriting
- * existing server environment variables (e.g. Vercel Project Settings).
- */
 export function loadEnvironment(options = {}) {
   const cwd = options.cwd || process.cwd();
   const localVars = readLocalEnvFiles(cwd);
@@ -112,11 +98,6 @@ export function loadEnvironment(options = {}) {
   return { loadedKeys };
 }
 
-/**
- * Securely resolve GEMINI_API_KEY.
- * Prioritizes process.env.GEMINI_API_KEY, falling back to local .env.local/.env files
- * for local development convenience. Never reads VITE_GEMINI_API_KEY.
- */
 export function getApiKey(options = {}) {
   const envVal = normalizeEnvValue(process.env.GEMINI_API_KEY);
   const wasFileLoaded =
@@ -136,9 +117,6 @@ export function getApiKey(options = {}) {
   return envVal || null;
 }
 
-/**
- * Resolve active Gemini model name, prioritizing process.env.GEMINI_MODEL.
- */
 export function getModelName(options = {}) {
   const envModel = normalizeEnvValue(process.env.GEMINI_MODEL);
   const wasFileLoaded =
@@ -158,9 +136,6 @@ export function getModelName(options = {}) {
   return envModel || DEFAULT_GEMINI_MODEL;
 }
 
-/**
- * Redact potential API keys from log messages before printing.
- */
 function sanitizeLogText(text) {
   if (typeof text !== 'string') return 'Unknown error';
   return text
@@ -168,9 +143,6 @@ function sanitizeLogText(text) {
     .replace(/([?&]key=)[^&\s]+/gi, '$1[REDACTED]');
 }
 
-/**
- * Build Welfora-specific system instruction grounded in the curated schemes database.
- */
 export function buildSystemInstruction(schemesList = defaultSchemes) {
   const schemesFormatted = (schemesList && schemesList.length > 0 ? schemesList : defaultSchemes).map(s => `
 - **${s.name}**
@@ -207,10 +179,6 @@ ${schemesFormatted}
 `;
 }
 
-/**
- * Format conversation history into valid alternating turns for @google/genai.
- * Drops leading assistant greetings so history starts with a user turn.
- */
 export function formatMessagesForGemini(messages = []) {
   const contents = [];
   let foundFirstUser = false;
@@ -226,7 +194,6 @@ export function formatMessagesForGemini(messages = []) {
     const text = typeof msg.content === 'string' ? msg.content.trim() : '';
     if (!text) continue;
 
-    // Ensure strictly alternating roles required by Gemini API
     if (contents.length > 0 && contents[contents.length - 1].role === role) {
       contents[contents.length - 1].parts[0].text += `\n\n${text}`;
     } else {
@@ -288,9 +255,6 @@ function isNetworkError(err) {
   );
 }
 
-/**
- * Generate a reply from Gemini API using the official @google/genai SDK.
- */
 export async function generateGeminiReply({ messages, schemes }) {
   const apiKey = getApiKey();
   if (!apiKey) {
@@ -400,10 +364,6 @@ export async function generateGeminiReply({ messages, schemes }) {
   throw error;
 }
 
-/**
- * Parse JSON request body exactly once, supporting both pre-parsed req.body
- * and Node IncomingMessage streams.
- */
 async function parseRequestBody(req) {
   if (req.body !== undefined) {
     if (typeof req.body === 'string') {
@@ -496,9 +456,6 @@ function sendJson(res, statusCode, payload, extraHeaders = {}) {
   return res.end(JSON.stringify(payload));
 }
 
-/**
- * Build safe non-secret diagnostic payload for /api/health.
- */
 export function getDiagnostics(options = {}) {
   const configured = Boolean(getApiKey(options));
   const activeModel = getModelName(options);
@@ -514,9 +471,6 @@ export function getDiagnostics(options = {}) {
   };
 }
 
-/**
- * Node/Vercel HTTP request handler for GET /api/health.
- */
 export async function handleHealthRequest(req, res) {
   if (req.method !== 'GET') {
     return sendJson(res, 405, {
@@ -530,9 +484,6 @@ export async function handleHealthRequest(req, res) {
   });
 }
 
-/**
- * Node/Vercel HTTP request handler for POST /api/chat.
- */
 export async function handleChatRequest(req, res) {
   if (req.method !== 'POST') {
     return sendJson(res, 405, {

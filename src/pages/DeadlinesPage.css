@@ -1,9 +1,4 @@
-/* ==========================================================================
-   Deadlines Page Styles (Welfora Design System)
-   Maintains existing brand palette: --purple, --purple2, --cyan, --panel, etc.
-   ========================================================================== */
 
-/* Page layout container */
 .deadlines-page {
   display: flex;
   flex-direction: column;
@@ -22,9 +17,6 @@
   }
 }
 
-/* --------------------------------------------------------------------------
-   1. Deadlines Summary / Overview Metrics
-   -------------------------------------------------------------------------- */
 .deadlines-overview-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
@@ -132,9 +124,6 @@
   font-weight: 500;
 }
 
-/* --------------------------------------------------------------------------
-   2. Modern Reminder Preferences Banner
-   -------------------------------------------------------------------------- */
 .deadlines-preference-banner {
   display: flex;
   align-items: center;
@@ -237,7 +226,6 @@
   border: 1px solid var(--line);
 }
 
-/* Custom Sleek Switch */
 .switch-control {
   position: relative;
   display: inline-block;
@@ -284,9 +272,6 @@
   background-color: #ffffff;
 }
 
-/* --------------------------------------------------------------------------
-   3. Filter & Search Controls Bar
-   -------------------------------------------------------------------------- */
 .deadlines-filterbar {
   display: flex;
   align-items: center;
@@ -355,9 +340,6 @@
   border-color: var(--purple);
 }
 
-/* --------------------------------------------------------------------------
-   4. Deadline Cards List
-   -------------------------------------------------------------------------- */
 .deadlines-section-header {
   display: flex;
   align-items: center;
@@ -413,7 +395,6 @@
   background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
 }
 
-/* Calendar Date Block */
 .deadline-calendar-badge {
   display: flex;
   flex-direction: column;
@@ -457,7 +438,6 @@
   padding-bottom: 4px;
 }
 
-/* Scheme Icon */
 .deadline-scheme-symbol {
   display: grid;
   place-items: center;
@@ -494,7 +474,6 @@
   border: 1px solid #663b1f;
 }
 
-/* Scheme Details */
 .deadline-info-block {
   display: flex;
   flex-direction: column;
@@ -545,7 +524,6 @@
   font-weight: 600;
 }
 
-/* Urgency / Countdown Pill */
 .deadline-urgency-wrapper {
   display: flex;
   flex-direction: column;
@@ -591,7 +569,6 @@
   text-align: right;
 }
 
-/* Action Buttons */
 .deadline-actions-group {
   display: flex;
   align-items: center;
@@ -648,9 +625,6 @@
   color: #c2a6ff;
 }
 
-/* --------------------------------------------------------------------------
-   5. Undated & Rolling Schemes Section
-   -------------------------------------------------------------------------- */
 .undated-schemes-card {
   display: flex;
   flex-direction: column;
@@ -779,7 +753,6 @@
   flex-shrink: 0;
 }
 
-/* Empty or paused state notice */
 .deadlines-paused-notice {
   display: flex;
   flex-direction: column;
@@ -813,9 +786,6 @@
   line-height: 1.5;
 }
 
-/* --------------------------------------------------------------------------
-   6. Light Theme Overrides
-   -------------------------------------------------------------------------- */
 .wf.light .deadlines-stat-card {
   background: #ffffff;
   border-color: #e0e5f8;
@@ -912,9 +882,6 @@
   border-color: rgba(112, 81, 244, 0.3);
 }
 
-/* --------------------------------------------------------------------------
-   7. Responsive Adaptations
-   -------------------------------------------------------------------------- */
 @media (max-width: 900px) {
   .deadline-card-item {
     grid-template-columns: auto 1fr;

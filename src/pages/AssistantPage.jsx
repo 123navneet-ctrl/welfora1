@@ -19,9 +19,6 @@ const INITIAL_MESSAGE = {
   content: "Namaste! I'm your Welfora Citizen Assistant. I'm here to help you navigate India's central and state welfare schemes with complete clarity.\n\nYou can ask me about eligibility criteria, financial benefits, required documents, or step-by-step application guidance. What would you like to explore today?",
 };
 
-/**
- * Format markdown text with bolding, lists, and line breaks safely in JSX.
- */
 function FormattedMessage({ content }) {
   if (!content) return null;
 
@@ -36,11 +33,9 @@ function FormattedMessage({ content }) {
           return <div key={lineIdx} className="bubble-spacer" />;
         }
 
-        // Bullet point formatting
         const isBullet = trimmed.startsWith('* ') || trimmed.startsWith('- ') || trimmed.startsWith('• ');
         const cleanLine = isBullet ? trimmed.replace(/^(\*|-|•)\s+/, '') : line;
 
-        // Parse **bold** parts
         const parts = cleanLine.split(/(\*\*[^*]+\*\*)/g);
         const parsedContent = parts.map((part, partIdx) => {
           if (part.startsWith('**') && part.endsWith('**')) {
@@ -153,7 +148,6 @@ export default function AssistantPage() {
       />
 
       <div className="chat-outer panel">
-        {/* Chat Header */}
         <div className="chat-header">
           <div className="chat-header-left">
             <div className="assistant-orb">✦</div>
@@ -176,7 +170,6 @@ export default function AssistantPage() {
           </div>
         </div>
 
-        {/* Suggestion Chips */}
         {messages.length <= 1 && (
           <div className="chat-suggestions">
             <p className="suggestions-label">Try asking about any scheme category:</p>
@@ -195,7 +188,6 @@ export default function AssistantPage() {
           </div>
         )}
 
-        {/* Messages */}
         <div ref={chatMessagesRef} className="chat-messages" aria-live="polite" aria-label="Conversation">
           {messages.map((msg, i) => (
             <div
@@ -216,7 +208,6 @@ export default function AssistantPage() {
             </div>
           ))}
 
-          {/* Loading / Thinking indicator */}
           {loading && (
             <div className="chat-bubble assistant-bubble">
               <div className="bubble-avatar">✦</div>
@@ -229,7 +220,6 @@ export default function AssistantPage() {
             </div>
           )}
 
-          {/* Error state with Retry button */}
           {error && (
             <div className="chat-error-block" role="alert">
               <div className="chat-error-message">
@@ -247,7 +237,6 @@ export default function AssistantPage() {
           )}
         </div>
 
-        {/* Input */}
         <form
           className="chat-input-form"
           onSubmit={e => { e.preventDefault(); sendMessage(); }}

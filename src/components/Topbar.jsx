@@ -1,4 +1,3 @@
-// Topbar: Demonstrates <NavLink>, useLocation breadcrumbs, and accessible dropdown menu
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useWelfora } from '../context/WelforaContext';
@@ -108,7 +107,6 @@ export default function Topbar() {
           {visibleNotifications.length > 0 && <i className="ping" />}
         </Link>
 
-        {/* Citizen Account Dropdown */}
         <div className="top-dropdown-wrap" ref={menuRef}>
           <button
             type="button"

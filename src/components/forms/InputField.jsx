@@ -1,5 +1,3 @@
-// Reusable component: Standardized accessible input component with label, error alert, and ARIA attributes
-// Syllabus Topic: Reusable input components in React
 
 export default function InputField({
     label,

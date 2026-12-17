@@ -7,7 +7,6 @@ import Layout from './components/Layout';
 import AuthScreen from './components/AuthScreen';
 import Dashboard from './pages/Dashboard';
 
-// React.lazy: Code splitting for secondary routes to reduce initial JS bundle size
 const ExplorePage = lazy(() => import('./pages/ExplorePage'));
 const SavedSchemesPage = lazy(() => import('./pages/SavedSchemesPage'));
 const ProfileSettingsPage = lazy(() => import('./pages/ProfileSettingsPage'));
@@ -31,7 +30,6 @@ const incomeToNumber = {
 
 export default function App() {
   return (
-    // BrowserRouter: HTML5 history API router providing client-side navigation
     <BrowserRouter>
       <WelforaProvider>
         <WelforaRoutes />
@@ -49,7 +47,6 @@ function WelforaRoutes() {
     setEligibility,
   } = useWelfora();
 
-  // Personalization animation state
   const [pendingSession, setPendingSession] = useState(null);
   const [personalizing, setPersonalizing] = useState(false);
   const [personalizationProgress, setPersonalizationProgress] = useState(0);
@@ -75,7 +72,6 @@ function WelforaRoutes() {
     setPersonalizing(true);
   }
 
-  // Personalization progress simulation
   useEffect(() => {
     if (!personalizing || !pendingSession) return undefined;
     const startedAt = Date.now();
@@ -105,14 +101,12 @@ function WelforaRoutes() {
       navigate('/');
     }, duration);
 
-    // useEffect cleanup: Clears active intervals and timeouts when unmounting
     return () => {
       window.clearInterval(progressTimer);
       window.clearTimeout(finishTimer);
     };
   }, [personalizing, pendingSession, navigate, setAuthSession]);
 
-  // Personalizing screen
   if (personalizing) {
     return (
       <div className="wf-personalizing">
@@ -139,9 +133,7 @@ function WelforaRoutes() {
   }
 
   return (
-    // Routes: Matches current URL pathname to child Route definitions
     <Routes>
-      {/* Public route: Authentication */}
       <Route
         path="/login"
         element={
@@ -153,7 +145,6 @@ function WelforaRoutes() {
         }
       />
 
-      {/* Protected Routes guarded by ProtectedRoute and wrapped with shared Layout */}
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route path="/" element={<Dashboard />} />
@@ -168,7 +159,6 @@ function WelforaRoutes() {
           <Route path="/eligibility" element={<EligibilityPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/scheme/:id" element={<SchemeDetailPage />} />
-          {/* Catch-all 404 Route */}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>

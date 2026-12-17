@@ -28,19 +28,16 @@ describe('ExplorePage Search, Filter, Pagination & Infinite Scroll Tests', () =>
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/15 schemes shown/i)).toBeInTheDocument();
+      expect(screen.getByText(/16 schemes shown/i)).toBeInTheDocument();
     });
 
-    // Category filter
     await user.selectOptions(screen.getByLabelText(/filter by category/i), 'Healthcare');
     expect(screen.getByText(/1 scheme shown/i)).toBeInTheDocument();
     expect(screen.getByText('Ayushman Bharat PM-JAY')).toBeInTheDocument();
 
-    // Reset filters restores all schemes
     await user.click(screen.getByRole('button', { name: /^reset$/i }));
-    expect(screen.getByText(/15 schemes shown/i)).toBeInTheDocument();
+    expect(screen.getByText(/16 schemes shown/i)).toBeInTheDocument();
 
-    // Debounced search
     await user.type(screen.getByLabelText(/search schemes/i), 'Vidyalakshmi');
     await waitFor(() => {
       expect(screen.getByText(/1 scheme shown/i)).toBeInTheDocument();
@@ -60,18 +57,16 @@ describe('ExplorePage Search, Filter, Pagination & Infinite Scroll Tests', () =>
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/15 schemes shown/i)).toBeInTheDocument();
+      expect(screen.getByText(/16 schemes shown/i)).toBeInTheDocument();
     });
 
-    // Pagination visible by default (9 per page)
-    expect(screen.getByText(/showing 1–9 of 15/i)).toBeInTheDocument();
+    expect(screen.getByText(/showing 1–9 of 16/i)).toBeInTheDocument();
 
-    // Switch to Infinite Scroll (starts at 6 and expands on click/intersection)
     await user.click(screen.getByRole('button', { name: /infinite scroll/i }));
-    const loadMoreBtn = screen.getByRole('button', { name: /load more schemes \(6 of 15\)/i });
+    const loadMoreBtn = screen.getByRole('button', { name: /load more schemes \(6 of 16\)/i });
     expect(loadMoreBtn).toBeInTheDocument();
 
     await user.click(loadMoreBtn);
-    expect(screen.getByRole('button', { name: /load more schemes \(12 of 15\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /load more schemes \(12 of 16\)/i })).toBeInTheDocument();
   });
 });

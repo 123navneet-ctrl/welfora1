@@ -24,17 +24,14 @@ const MIME_TYPES = {
 };
 
 const server = http.createServer((req, res) => {
-  // Route /api/chat to Gemini handler
   if (req.url === '/api/chat' || req.url?.startsWith('/api/chat?')) {
     return handleChatRequest(req, res);
   }
 
-  // Health check endpoint
   if (req.url === '/api/health' || req.url?.startsWith('/api/health?')) {
     return handleHealthRequest(req, res);
   }
 
-  // Serve static files from dist/ if available
   const safeUrl = decodeURI(req.url.split('?')[0]);
   let filePath = path.join(DIST_DIR, safeUrl === '/' ? 'index.html' : safeUrl);
 
@@ -45,7 +42,6 @@ const server = http.createServer((req, res) => {
     return fs.createReadStream(filePath).pipe(res);
   }
 
-  // Fallback to index.html for SPA client-side routing
   const indexPath = path.join(DIST_DIR, 'index.html');
   if (fs.existsSync(indexPath)) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
