@@ -1,24 +1,12 @@
-import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import { Navigate, Outlet } from 'react-router-dom';
+import { useWelfora } from '../context/WelforaContext';
 
-// Route guard component to protect private student/user views
-export const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, loading } = useAuth();
-  const location = useLocation();
+export default function ProtectedRoute() {
+  const { authSession } = useWelfora();
 
-  if (loading) {
-    return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '5rem' }}>
-        <p>Loading session...</p>
-      </div>
-    );
+  if (!authSession) {
+    return <Navigate to="/login" replace />;
   }
 
-  if (!isAuthenticated) {
-    // Redirect to login page and remember attempting location
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  return children;
-};
+  return <Outlet />;
+}

@@ -1,148 +1,143 @@
-import React from 'react';
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheck, PhoneCall, ExternalLink, Heart, Sparkles, HelpCircle, CheckCircle2, Lock } from 'lucide-react';
-import { MOCK_DISCLAIMER } from '../data/mockSchemes';
+import { env } from '../config/env';
+import {
+  PhoneIcon,
+  AlertCircleIcon,
+  ExternalLinkIcon,
+  SocialXIcon,
+  SocialFacebookIcon,
+  SocialInstagramIcon,
+  SocialYoutubeIcon,
+  SocialLinkedinIcon,
+} from './Icons';
 
-export const Footer = () => {
+const SOCIAL_CHANNELS = [
+  { id: 'x', label: 'X (Twitter)', Icon: SocialXIcon },
+  { id: 'facebook', label: 'Facebook', Icon: SocialFacebookIcon },
+  { id: 'instagram', label: 'Instagram', Icon: SocialInstagramIcon },
+  { id: 'youtube', label: 'YouTube', Icon: SocialYoutubeIcon },
+  { id: 'linkedin', label: 'LinkedIn', Icon: SocialLinkedinIcon },
+];
+
+const Footer = memo(function Footer() {
   return (
-    <footer className="footer-redesigned">
-      {/* Top Accent Strip */}
-      <div className="footer-top-accent-line" />
-
-      <div className="container">
-        {/* Main 4-Column Grid */}
-        <div className="footer-main-grid">
-          {/* Col 1: Brand & National Helpline */}
+    <footer className="site-footer" aria-label="Portal Footer">
+      <div className="site-footer-inner">
+        <div className="site-footer-grid">
           <div className="footer-brand-col">
-            <Link to="/" className="footer-brand-logo">
-              <div className="brand-icon">W</div>
-              <span className="brand-text">Welfora</span>
+            <Link to="/" className="footer-brand-head">
+              <span className="footer-brand-mark" aria-hidden="true">W</span>
+              <span>
+                <strong>WELFORA</strong>
+                <small>Citizen Welfare Portal</small>
+              </span>
             </Link>
 
-            <p className="footer-brand-desc">
-              India's unified civic-tech platform for transparent, accessible government scheme discovery.
-              Empowering every citizen with direct benefit eligibility in simple language.
+            <p className="footer-desc">
+              Finding the right government scheme is confusing when information is scattered across
+              dozens of portals. Welfora organizes central and state benefits in plain language so
+              citizens can discover the support they qualify for.
             </p>
 
-            {/* Helpline Banner */}
-            <div className="footer-helpline-card">
-              <PhoneCall size={18} className="helpline-icon" />
-              <div>
-                <span className="helpline-label">National Citizen Welfare Helpline</span>
-                <strong className="helpline-number">1800-11-0040 (Toll Free)</strong>
+            <div className="footer-helpline-box" aria-label="Citizen Helpline Information">
+              <span className="footer-helpline-icon" aria-hidden="true">
+                <PhoneIcon size={16} />
+              </span>
+              <div className="footer-helpline-meta">
+                <span className="footer-helpline-label">Citizen Helpline (Toll-Free)</span>
+                <div className="footer-helpline-numbers">
+                  <strong>{env.helplineTollFree}</strong>
+                  <span className="footer-helpline-sep" aria-hidden="true">·</span>
+                  <span>Short Code: <strong>{env.helplineShort}</strong></span>
+                </div>
+                <small>Mon–Sat, 9:00 AM – 6:00 PM IST</small>
               </div>
             </div>
 
-            <div className="footer-trust-tags">
-              <span className="trust-tag">
-                <ShieldCheck size={13} /> DBT Compliant
-              </span>
-              <span className="trust-tag">
-                <Lock size={13} /> 256-Bit Encrypted
-              </span>
-              <span className="trust-tag status-live">
-                <span className="live-dot-green" /> Civic-Tech Active
-              </span>
+            <div className="footer-social-row" role="group" aria-label="Social Media">
+              {SOCIAL_CHANNELS.map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="footer-social-btn"
+                  aria-label={label}
+                  title={label}
+                >
+                  <Icon size={15} />
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Col 2: Flagship Scheme Sectors */}
-          <div className="footer-col">
-            <h4 className="footer-col-heading">Welfare Domains</h4>
-            <ul className="footer-nav-list">
-              <li>
-                <Link to="/schemes?category=Agriculture">🌾 Agriculture & PM-KISAN</Link>
-              </li>
-              <li>
-                <Link to="/schemes?category=Healthcare">🏥 Healthcare & Ayushman PM-JAY</Link>
-              </li>
-              <li>
-                <Link to="/schemes?category=Education">🎓 Education & Scholarships</Link>
-              </li>
-              <li>
-                <Link to="/schemes?category=Women%20%26%20Child%20Welfare">👩‍👧 Women & Child Welfare</Link>
-              </li>
-              <li>
-                <Link to="/schemes?category=Housing">🏠 Housing & PM Awas Yojana</Link>
-              </li>
-              <li>
-                <Link to="/schemes?category=Entrepreneurship">🚀 PM MUDRA & MSME Credit</Link>
-              </li>
+          <div className="footer-link-col">
+            <h3>Explore</h3>
+            <ul>
+              <li><Link to="/explore">All Schemes</Link></li>
+              <li><Link to="/explore">Categories</Link></li>
+              <li><Link to="/saved">Saved Schemes</Link></li>
+              <li><Link to="/deadlines">Application Deadlines</Link></li>
+              <li><Link to="/recommended">Recommended for You</Link></li>
             </ul>
           </div>
 
-          {/* Col 3: Citizen Discovery Tools */}
-          <div className="footer-col">
-            <h4 className="footer-col-heading">Citizen Tools</h4>
-            <ul className="footer-nav-list">
-              <li>
-                <Link to="/schemes">🧭 Scheme Explorer (14+ Programs)</Link>
-              </li>
-              <li>
-                <Link to="/saved">🔖 Saved & Bookmarked Schemes</Link>
-              </li>
-              <li>
-                <Link to="/profile">👤 Citizen Profile & Criteria</Link>
-              </li>
-              <li>
-                <Link to="/login">🔐 Jan Parichay / Account Login</Link>
-              </li>
-              <li>
-                <a href="#how-it-works">⚡ 4-Step Eligibility Workflow</a>
-              </li>
+          <div className="footer-link-col">
+            <h3>Help &amp; Guidance</h3>
+            <ul>
+              <li><Link to="/#how-it-works">How It Works</Link></li>
+              <li><Link to="/chatbot">Ask the AI Assistant</Link></li>
+              <li><Link to="/eligibility">Eligibility Guide</Link></li>
+              <li><Link to="/notifications">Notifications</Link></li>
+              <li><Link to="/settings">Account &amp; Settings</Link></li>
             </ul>
           </div>
 
-          {/* Col 4: Platform Credibility & Academic Prototype */}
-          <div className="footer-col">
-            <h4 className="footer-col-heading">About Platform</h4>
-            <p className="footer-about-text">
-              Developed as an educational Civic-Tech prototype by 2nd-Year B.Tech Computer Science students to demonstrate transparent welfare access for Indian citizens.
-            </p>
-
-            <div className="academic-badge-box">
-              <span className="academic-badge-title">🇮🇳 Civic-Tech Innovation Project</span>
-              <span className="academic-badge-desc">Inspired by myScheme & Digital India standards</span>
-            </div>
-
-            <div className="footer-quick-action">
-              <Link to="/schemes" className="btn btn-sm btn-primary btn-block">
-                Check My Eligible Schemes →
-              </Link>
-            </div>
+          <div className="footer-link-col">
+            <h3>About</h3>
+            <ul>
+              <li><Link to="/about">About This Portal</Link></li>
+              <li>
+                <a href="https://www.myscheme.gov.in" target="_blank" rel="noopener noreferrer">
+                  myScheme Portal <ExternalLinkIcon size={12} />
+                </a>
+              </li>
+              <li>
+                <a href="https://scholarships.gov.in" target="_blank" rel="noopener noreferrer">
+                  National Scholarship Portal <ExternalLinkIcon size={12} />
+                </a>
+              </li>
+              <li>
+                <a href="https://pmjay.gov.in" target="_blank" rel="noopener noreferrer">
+                  Ayushman Bharat <ExternalLinkIcon size={12} />
+                </a>
+              </li>
+              <li>
+                <a href="https://www.india.gov.in" target="_blank" rel="noopener noreferrer">
+                  National Portal of India <ExternalLinkIcon size={12} />
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
-        {/* Civic Advisory Notice (Harmonious Banner) */}
-        <div className="footer-advisory-banner">
-          <div className="advisory-icon-wrap">
-            <ShieldCheck size={20} className="advisory-shield" />
-          </div>
-          <div className="advisory-content">
-            <strong className="advisory-title">CIVIC ADVISORY & OPEN-DATA NOTICE:</strong>
-            <p className="advisory-text">
-              {MOCK_DISCLAIMER}. Welfora is an independent civic-tech portal designed to demonstrate accessible user experience, rule-based matching, and multilingual discovery for public welfare benefits. Always verify final guidelines on respective ministry portals.
-            </p>
-          </div>
+        <div className="footer-notice-box" role="note">
+          <span className="footer-notice-icon" aria-hidden="true">
+            <AlertCircleIcon size={18} />
+          </span>
+          <p>
+            <strong>Important Notice:</strong> Welfora is a citizen welfare discovery tool and not
+            an official government department website. Eligibility rules, documents, and deadlines
+            can change. Always confirm details and submit applications on the scheme&apos;s official
+            government portal.
+          </p>
         </div>
 
-        {/* Bottom Copyright & Legal Links */}
         <div className="footer-bottom-bar">
-          <div className="copyright-text">
-            © {new Date().getFullYear()} Welfora Civic-Tech Platform. Built for Indian Citizen Welfare Discovery.
-          </div>
-
-          <div className="footer-legal-links">
-            <span>Privacy Policy</span>
-            <span className="bullet-sep">•</span>
-            <span>Terms of Service</span>
-            <span className="bullet-sep">•</span>
-            <span>Accessibility (WCAG 2.1)</span>
-            <span className="bullet-sep">•</span>
-            <span>Open Source Civic-Tech</span>
-          </div>
+          <span>© 2026 Welfora. Making public support simpler to navigate.</span>
         </div>
       </div>
     </footer>
   );
-};
+});
+
+export default Footer;
